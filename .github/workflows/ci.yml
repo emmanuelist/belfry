@@ -24,3 +24,18 @@ jobs:
         run: |
           curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar xz gitleaks
           ./gitleaks git --redact --no-banner -v
+
+  gno:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Gno v1.8.1 toolchain (the version onyx and mainnet run), checksum-verified
+        run: |
+          curl -sSLO https://github.com/gnolang/gno/releases/download/v1.8.1/gno_linux_amd64
+          curl -sSLO https://github.com/gnolang/gno/releases/download/v1.8.1/CHECKSUMS.txt
+          grep " gno_linux_amd64$" CHECKSUMS.txt | sha256sum -c -
+          chmod +x gno_linux_amd64 && sudo mv gno_linux_amd64 /usr/local/bin/gno
+          git clone -q --depth 1 --branch v1.8.1 https://github.com/gnolang/gno.git "$RUNNER_TEMP/gnoroot"
+      - run: cd gno && gno test -v ./...
+        env:
+          GNOROOT: ${{ runner.temp }}/gnoroot

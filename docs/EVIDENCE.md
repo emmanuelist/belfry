@@ -14,6 +14,8 @@ against live state before anything is published.
 | E-002 | 2026-12-04 | End to end on onyx: a second wallet's `Post` changes a realm page with no integration; the relay masks the volatile height line and a Telegram message carrying only the new line is sent ~5 s after confirmation; the user confirmed receipt | Post tx `mDOU4j/imeN4Ff1Abb3ftrO9mY1zDw7Ad2qVwhzIKrY=` at height 1627003 · `docs/evidence/E-002-983394e23fe2.json`, `E-002-relay-log.txt`, `E-002-bellspike-render.md`; spike code in internal/spike/ | foundation |
 | E-003 | 2026-12-04 | Render noise on busy realms is real but bounded: of the 25 most-called onyx realms, 19 never changed without a tx, 1 changed with a matching tx, 5 changed every sample with zero txs (they print the current height or time-derived values) | 7 samples over blocks 1626345→1626439 cross-checked against indexer txs; raw output in internal/research/raw/spike-render-noise-onyx-2026-12-04.md | foundation |
 
+| E-004 | 2026-12-04 | `belfry` realm v0 live on onyx: a Watch tx from a second address is stored, listed by the realm's Render and returned by `WatchesAfter` for the relay; 6 realm tests (incl. failure paths) pass | addpkg tx `DhBfufU2PUZF3WsGAgQAzoRrSXfuNvQFghUtz1FnE6c=` (h1630189, live ~35 s later) · Watch tx `A1ikulXF1nbQrgXyjyaTtIlBhDDQsw+EbjlPhBruKRE=` (h1630203) · `docs/evidence/E-004-*.json`, `E-004-belfry-render.md` · `npm run gno:test` | realm v0 commit |
+
 ### E-002 relay log
 ~~~text
 20:20:55.442 volatile lines: "Current height: 1626997"

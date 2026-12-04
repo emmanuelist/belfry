@@ -40,6 +40,9 @@ session has to re-derive it or trust training data. Read before touching an inte
 - **Onyx RPC and indexer reset connections** (`ECONNRESET`, 2 of 3 relay runs on 2026-12-04). Every call needs retry with backoff, or the relay dies mid-change (E-002 log; first run crashed).
 - **Rendered pages contain volatile values**: block heights, time-derived amounts, countdowns. 5 of the 25 busiest onyx realms changed every sample with no tx (E-003). Diff only after a tx touches the realm, and mask volatile tokens learned from no-tx samples.
 - **Historical `vm/qrender` is unreliable**: `height=1000` errors, `height=1500000` returned the latest page. Keep our own snapshots.
+- **`testing.SetRealm` only applies to the frame that calls it.** Called from a helper function, it has no effect on the test's later `cross(cur)` calls (all callers looked identical). Call it inline in the test body; use `testutils.TestAddress("name")` for user addresses.
+- **`avl.Tree.Get` returns only the value** (nil when absent) in p/nt/avl/v0; `sort` has `Sort`/`Stable` over `sort.Interface` but no `Slice` helpers; a struct type can't share a name with a function (`Watch`).
+- **`urequire.AbortsWithMessage(t, cur, msg, fn)`** takes the test's realm as its second argument.
 - **zsh `path` variable**: `for path in …` in a shell loop overwrites `PATH`. Use another name.
 - **`.env*` in .gitignore also hides `.env.example`**; the negation `!.env.example` is required.
 - **Mainnet GNOT transfers** were locked at genesis (§126). `params/bank:p:restricted_denoms` returns `[]` on 2026-12-04 (a missing key returns `null`), so they appear unlocked; date of unlock unknown.

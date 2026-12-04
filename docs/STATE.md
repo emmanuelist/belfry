@@ -3,7 +3,7 @@ _Last verified: 2026-12-04 23:50 UTC at foundation commit_
 
 **Thesis:** When a transaction changes any Gno.land realm page, Belfry sends you the lines that changed — and the realm doesn't have to do a thing.
 **Milestone:** M0 · Rigged (checkpoint 2026-12-06 02:59 UTC) · **Deadline:** 2026-12-18 01:00 UTC (internal target 2026-12-17 01:00 UTC)
-**Next action:** write `gno/r/belfry` v0 (Watch / Unwatch / Render) with tests and deploy it to onyx (PLAN M0 item 3)
+**Next action:** GitHub repo + Vercel production deploy (PLAN M0 item 4, needs the user's OK), then relay host/store spike and design direction
 **Blocked on:** GitHub repo visibility and Vercel project need the user's OK (M0 item 4)
 
 ## Works (verified this session)
@@ -13,14 +13,17 @@ _Last verified: 2026-12-04 23:50 UTC at foundation commit_
 | Direct-call change → relay diff with masked height line → Telegram ping in ~5 s | spike relay run, user confirmed receipt | E-002 |
 | Starter app: thesis h1 server-rendered, previews, audit passes | starter self-test (no FAIL lines) | internal/design/audit/rig |
 | Lint (0 warnings) and typecheck | `npm run lint`, `npm run typecheck` | this session |
+| `belfry` realm v0: Watch/Unwatch/Link, Render directory, `WatchesAfter` for the relay; 6 tests incl. failure paths | `npm run gno:test`; Watch tx read back on onyx | E-004 |
 
 ## Deployed
 | What | Network or environment | Address / URL | Last checked |
 |---|---|---|---|
 | Spike realm (throwaway) | onyx-1 | gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/bellspike | 2026-12-04 |
+| Belfry realm v0 | onyx-1 | gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belfry | 2026-12-04 |
 | Web app | — | not deployed | — |
 
 ## Broken or unverified
+- Realm Render says "1 pages" (plural); fix in realm v1 (realms are immutable)
 - Token-level masking and the indirect-change sweep: not built (D-002 obligations)
 - Relay host and store: undecided (M0 item 5)
 - Adena signing from our own frontend: untested

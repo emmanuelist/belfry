@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "gno:test": "gno test ./gno/...",
+    "gno:test": "cd gno && gno test ./...",
     "gate": "npm run lint && npm run typecheck && npm run build"
   },
   "dependencies": {
