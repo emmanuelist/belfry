@@ -1,0 +1,22 @@
+# Evidence
+Every public claim, and the proof behind it. Proofs are append-only. Claims are re-checked
+against live state before anything is published.
+
+## Claims
+| # | Claim (verbatim) | Appears in | Proof | Status | Checked |
+|---|---|---|---|---|---|
+| C-1 | When a transaction changes any Gno.land realm page, Belfry sends you the lines that changed — and the realm doesn't have to do a thing. | site.json (h1, title, previews); later README h1, repo description, form, video close | E-002 shows the path for a direct call on a realm with no integration; still missing: token-level masking and the indirect-change sweep (D-002) | unverified | 2026-12-04 |
+
+## Proofs
+| # | Date | Claim | Proof | Commit |
+|---|---|---|---|---|
+| E-001 | 2026-12-04 | A package added to onyx goes from inert to `live` and renders about 11 blocks (~40 s) after `addpkg` | addpkg tx `IZIIP4BnaU8hqL6ZAkAUU5zFtaEz+gwASTY1X06TDTc=` at height 1626965; `vm/qrender` returned `InvalidPkgPathError` at 1626972 and the page at 1626976 · `docs/evidence/E-001-2192083f8067.json` | foundation |
+| E-002 | 2026-12-04 | End to end on onyx: a second wallet's `Post` changes a realm page with no integration; the relay masks the volatile height line and a Telegram message carrying only the new line is sent ~5 s after confirmation; the user confirmed receipt | Post tx `mDOU4j/imeN4Ff1Abb3ftrO9mY1zDw7Ad2qVwhzIKrY=` at height 1627003 · `docs/evidence/E-002-983394e23fe2.json`, `E-002-relay-log.txt`, `E-002-bellspike-render.md`; spike code in internal/spike/ | foundation |
+| E-003 | 2026-12-04 | Render noise on busy realms is real but bounded: of the 25 most-called onyx realms, 19 never changed without a tx, 1 changed with a matching tx, 5 changed every sample with zero txs (they print the current height or time-derived values) | 7 samples over blocks 1626345→1626439 cross-checked against indexer txs; raw output in internal/research/raw/spike-render-noise-onyx-2026-12-04.md | foundation |
+
+### E-002 relay log
+~~~text
+20:20:55.442 volatile lines: "Current height: 1626997"
+20:20:56.004 watching gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/bellspike from height 1627001
+20:21:07.198 pinged for block 1627003 (3005 ms after detection) ["- #2 Second round: the bard plays at nine (by g1qm9x5kr0…)"]
+~~~

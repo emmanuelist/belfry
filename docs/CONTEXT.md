@@ -1,0 +1,52 @@
+# Context
+Verified facts about everything Belfry depends on. Each entry says how it was verified, so no
+session has to re-derive it or trust training data. Read before touching an integration.
+
+## Platforms and environments
+| Name | Kind | ID | Endpoint | Explorer / tools | Verified |
+|---|---|---|---|---|---|
+| Onyx (Test17) | Gno testnet, mainnet line, **submission target** | `onyx-1` | RPC `https://rpc.onyx.testnets.gno.land:443` · indexer `https://indexer.onyx.testnets.gno.land/graphql/query` · gnoweb `https://onyx.testnets.gno.land` | gnoscan.io, faucet.gno.land (hCaptcha, 100/200/300 GNOT) | docs networks page + queries, 2026-12-04 |
+| Mainnet | Gno L1 | `gnoland-1` (since 2026-09-12) | RPC `https://rpc.gno.land:443` · indexer `https://indexer.gno.land/graphql/query` · gnoweb `https://gno.land` | gnockpit.gno.land, status.gno.land | queries 2026-12-04 |
+
+## Chain calls we use
+| Call | Exact form | Notes | Verified |
+|---|---|---|---|
+| Render a page | `abci_query?path="vm/qrender"&data=0x<hex("gno.land/r/x:path")>` → base64 markdown in `result.response.ResponseBase.Data` | Error `/vm.InvalidPkgPathError` for unknown or still-inert packages; a realm without Render returns empty Data | 2026-12-04 |
+| Package status | `vm/qpkgmeta_json` with data = package path → `{"path","status":"live","creator","height","max_deposit"}` | Lets us tell "pending approval" from "live" | 2026-12-04 |
+| Package files | `vm/qfile` with the package path → newline-separated file list | | 2026-12-04 |
+| Call a function read-only | `vm/qeval` with data `gno.land/r/sys/users.ResolveName("belfry")` | Returns Gno-formatted values | 2026-12-04 |
+| Chain height | `GET /status` → `result.sync_info.latest_block_height` | Onyx blocks ~3–4 s apart in the samples | 2026-12-04 |
+| Tx by hash | `GET /tx?hash=0x<hex of the base64 hash>` | Used for evidence captures | 2026-12-04 |
+| Indexer | GraphQL `getTransactions(where:{ block_height:{gt:N}, messages:{ value:{ MsgCall:{ pkg_path:{ eq:"…" } } } } }, limit)` with fragment `... on MsgCall { caller func pkg_path args }`; also `getBlocks`, `latestBlockHeight`, and GraphQL **subscriptions** `getTransactions` / `getBlocks` | Filters direct MsgCalls only; MsgRun and cross-realm effects need a sweep | 2026-12-04 |
+| Deploy | `gnokey maketx addpkg -pkgdir . -pkgpath gno.land/r/<addr>/<name> -gas-fee 1000000ugnot -gas-wanted 20000000 -max-deposit 10000000ugnot -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>` | ~4.4M gas for a small realm | E-001 |
+| Call | `gnokey maketx call -pkgpath … -func Post -args "…" -gas-fee 1000000ugnot -gas-wanted 5000000 -chainid onyx-1 -remote … <key>` | | E-002 |
+
+## Gno language (v1.8.1) facts we rely on
+- `gnomod.toml`: `module = "gno.land/r/<addr>/<name>"`, `gno = "0.9"`.
+- Crossing functions take `cur realm` as the first parameter; callers pass `cross(cur)` (in tests: test functions take `(cur realm, t *testing.T)`).
+- The caller's address is `cur.Previous().Address()`. `runtime.PreviousRealm()` does not exist in this version.
+- `chain/runtime` provides `ChainHeight()`, `ChainID()`, `AssertOriginCall()`; tests use `testing.SetRealm(testing.NewUserRealm(addr))`.
+- gnoweb renders `<gno-columns>`, `<gno-frame>`, `<gno-button href label variant />`, `<gno-details>`, alerts and forms (`p/jeronimoalbi/mdform`); production gnoweb strips raw HTML.
+- Code submission on onyx and mainnet is **inert** until the gpao oracle enables it (automatic if it typechecks; ~40 s on onyx, E-001).
+
+## SDKs and APIs
+| Package / API | Pinned version | Calls we use | Verified in |
+|---|---|---|---|
+| Telegram Bot API | HTTPS, no SDK | `getMe`, `getUpdates`, `sendMessage {chat_id, text, disable_web_page_preview}` | live calls 2026-12-04 |
+| @gnolang/gno-js-client / tm2-js-client | 4.0.0 available (not yet installed) | — | npm 2026-12-04 |
+| @adena-wallet/sdk | 0.1.3 available (not yet installed) | — | npm 2026-12-04 |
+
+## Traps
+- **Onyx RPC and indexer reset connections** (`ECONNRESET`, 2 of 3 relay runs on 2026-12-04). Every call needs retry with backoff, or the relay dies mid-change (E-002 log; first run crashed).
+- **Rendered pages contain volatile values**: block heights, time-derived amounts, countdowns. 5 of the 25 busiest onyx realms changed every sample with no tx (E-003). Diff only after a tx touches the realm, and mask volatile tokens learned from no-tx samples.
+- **Historical `vm/qrender` is unreliable**: `height=1000` errors, `height=1500000` returned the latest page. Keep our own snapshots.
+- **zsh `path` variable**: `for path in …` in a shell loop overwrites `PATH`. Use another name.
+- **`.env*` in .gitignore also hides `.env.example`**; the negation `!.env.example` is required.
+- **Mainnet GNOT transfers** were locked at genesis (§126). `params/bank:p:restricted_denoms` returns `[]` on 2026-12-04 (a missing key returns `null`), so they appear unlocked; date of unlock unknown.
+- **ESLint 10 with eslint-config-next 16.5 plugins** declaring peer ≤9: `npm ls` shows "invalid" but lint runs clean.
+
+## Environment
+| Var | Purpose | Where to get it |
+|---|---|---|
+| TELEGRAM_BOT_TOKEN | Bot that sends pings | @BotFather (`/newbot`); the user's test bot is @realmwatch_test_bot |
+| (local only) gnokey home | Testnet keys `deployer` (g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a) and `actor` (g1qm9x5kr0w7ujckwxhyfhs46wlwrna09sux0tra) | `~/.local/gno-keys/gnome`, outside the repo; recovery phrases there too |
