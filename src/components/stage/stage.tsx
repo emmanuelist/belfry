@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode, type SubmitEv
 import { changed, diffLines, learnVolatile, onlyNumbersMoved } from "@core/diff";
 import { ChainError, DEMO_LIVE_AT, DEMO_PAGE, parsePagePath, type RealmCall } from "@core/onyx";
 import type { DemoState } from "@/lib/demo";
-import { Message, type Delivery } from "./message";
+import { caption, Message, type FromTx, type PingView } from "./message";
+import type { Delivered } from "@/lib/deliveries";
 import { Odometer } from "./odometer";
 import { PageCard } from "./page-card";
 import { Trace } from "./trace";
@@ -24,6 +25,18 @@ const utc = (d: Date) =>
   `${new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" }).format(d)} UTC`;
 
 type Live = { page: string; height: number; render: string; calls?: RealmCall[]; readAt: string };
+
+/** The relay's delivery for one transaction on a page (or its newest), or null. */
+async function getDelivery(page: string, tx?: string): Promise<Delivered | null> {
+  const q = new URLSearchParams({ path: page });
+  if (tx) q.set("tx", tx);
+  const res = await fetch(`/api/delivery?${q}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`delivery read failed: HTTP ${res.status}`);
+  return ((await res.json()) as { delivery: Delivered | null }).delivery;
+}
+
+/** What the slip shows for a change when the relay has no record of it. */
+const noRecord = (page: string): "unsent" | "specimen" => (page === DEMO_PAGE ? "unsent" : "specimen");
 
 async function getLive(page: string, callsAfter?: number): Promise<Live> {
   const q = new URLSearchParams({ path: page });
@@ -121,7 +134,7 @@ function useScene(stage: React.RefObject<HTMLDivElement | null>) {
       // the wire: from the lit line on the page to the message
       const st = stage.current;
       const a = st?.querySelector(`.${s.rang}`);
-      const b = st?.querySelector(`.${s.bubble}`);
+      const b = st?.querySelector(`.${s.slip}`);
       if (st && a && b) {
         const sr = st.getBoundingClientRect();
         const ra = a.getBoundingClientRect();
@@ -224,12 +237,15 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
   const [volatile, setVolatile] = useState<Set<string>>(() => new Set(first?.volatile ?? []));
   const [calls, setCalls] = useState<RealmCall[]>(first?.calls ?? []);
   const [lit, setLit] = useState<Set<string>>(() => new Set(firstLit));
-  const [delivery, setDelivery] = useState<Delivery | null>(
-    firstCall ? { call: firstCall, height: firstCall.height, added: firstLit, removed: [] } : null,
-  );
-  const [note, setNote] = useState("last change");
-  const [typing, setTyping] = useState(false);
+  const firstDelivered = demo.ok ? demo.delivery : null;
+  const [view, setView] = useState<PingView>(() => {
+    if (firstCall && firstDelivered?.txHash !== firstCall.hash) {
+      return { kind: noRecord(DEMO_PAGE), page: DEMO_PAGE, call: firstCall, height: firstCall.height, added: firstLit, removed: [] };
+    }
+    return firstDelivered ? { kind: "delivered", d: firstDelivered } : null;
+  });
   const [arriveKey, setArriveKey] = useState(0);
+  const [stampKey, setStampKey] = useState(0);
   const [slamKey, setSlamKey] = useState(0);
   const [flick, setFlick] = useState(false);
   const [beatKey, setBeatKey] = useState(0);
@@ -255,8 +271,25 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
   const timers = useRef<number[]>([]);
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
 
+  /** Polls the relay's log for one transaction's delivery, then settles the slip on what it finds. */
+  const settle = useCallback(async (from: FromTx) => {
+    const tx = from.call?.hash;
+    for (let i = 0; tx && i < 25; i++) {
+      const d = await getDelivery(from.page, tx).catch(() => null);
+      if (pageRef.current !== from.page) return;
+      if (d) {
+        setView({ kind: "delivered", d });
+        setStampKey((k) => k + 1);
+        return;
+      }
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+    if (pageRef.current === from.page) setView((v) => (v && v.kind === "sending" ? { ...from, kind: noRecord(from.page) } : v));
+  }, []);
+
+  /** The bell rings for a change: rings, toll, the line slams, the slip arrives. A replay only re-animates. */
   const strike = useCallback(
-    (d: Delivery, label: string) => {
+    (next: PingView, replay = false) => {
       ring(true);
       later(() => ring(true), 260);
       toll();
@@ -266,20 +299,13 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
         setSlamKey((k) => k + 1);
         fireSpark();
       }, 350);
-      if (reduce.current) {
-        setDelivery(d);
-        setNote(label);
-        return;
-      }
-      setTyping(true);
       later(() => {
-        setDelivery(d);
-        setNote(label);
-        setTyping(false);
+        setView(next);
         setArriveKey((k) => k + 1);
-      }, 1150);
+      }, reduce.current ? 0 : 700);
+      if (!replay && next && next.kind === "sending") void settle(next);
     },
-    [fireSpark, reduce, ring, toll],
+    [fireSpark, reduce, ring, settle, toll],
   );
 
   const flickTag = () => {
@@ -347,15 +373,15 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
         setCalls((cs) => [...cs, ...fresh.filter((c) => !cs.some((x) => x.hash === c.hash))]);
         setLit(new Set(d.added.map((l) => l.trimEnd())));
         setRender(j.render);
-        const delivered = { call: newest, height: j.height, added: d.added, removed: d.removed };
+        const from: FromTx = { page: p, call: newest, height: j.height, added: d.added, removed: d.removed };
         // A change from before this page started watching (the server's read is cached for up to a
         // minute) is shown, but it does not ring as if it just happened.
         if (newest && newest.height < j.height - FRESH_BLOCKS) {
-          setDelivery(delivered);
-          setNote("last change");
+          setView({ ...from, kind: "sending" });
+          void settle(from);
           return;
         }
-        strike(delivered, `seen ${utc(new Date())}`);
+        strike({ ...from, kind: "sending" });
       } catch {
         failures++;
         if (failures >= 3) {
@@ -396,8 +422,11 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
     setVolatile(v);
     setCalls(cs);
     setLit(new Set(l));
-    setDelivery(isDemo && last ? { call: last, height: last.height, added: l, removed: [] } : null);
-    setNote("last change");
+    const d = await getDelivery(target).catch(() => null);
+    if (pageRef.current !== target) return;
+    if (last && d?.txHash === last.hash) setView({ kind: "delivered", d });
+    else if (isDemo && last) setView({ kind: noRecord(target), page: target, call: last, height: last.height, added: l, removed: [] });
+    else setView(d ? { kind: "delivered", d } : null);
     setStatus({ kind: "live", text: "live" });
   };
 
@@ -487,8 +516,8 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
 
         <div className={s.col}>
           <PageCard page={page} render={render} volatile={volatile} lit={lit} slamKey={slamKey} flick={flick} status={status} />
-          <div className={s.caption}>message preview, built from the transaction</div>
-          <Message page={page} delivery={delivery} note={note} typing={typing} arriveKey={arriveKey} />
+          <div className={s.caption}>{caption(view)}</div>
+          <Message page={page} view={view} arriveKey={arriveKey} stampKey={stampKey} />
         </div>
 
         <div className={`${s.traceArea} ${s.trace}`}>
@@ -524,8 +553,8 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
           <button
             className={s.replay}
             type="button"
-            disabled={!delivery}
-            onClick={() => delivery && strike(delivery, "replay")}
+            disabled={!view}
+            onClick={() => view && strike(view, true)}
           >
             Replay the last real change
           </button>

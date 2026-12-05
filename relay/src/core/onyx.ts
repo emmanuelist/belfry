@@ -168,5 +168,16 @@ export async function qeval(pkg: string, expr: string, net: Network = ONYX): Pro
   return base.Data ? fromBase64(base.Data) : "";
 }
 
+/** When a block was made: `/block?height=N` → result.block.header.time (RFC 3339, nanoseconds). */
+export async function blockTime(height: number, net: Network = ONYX): Promise<string> {
+  if (!Number.isSafeInteger(height) || height <= 0) throw new ChainError("bad height", "bad_response");
+  const body = (await (await fetchRetry(`${net.rpc}/block?height=${height}`)).json()) as {
+    result?: { block?: { header?: { time?: string } } };
+  };
+  const t = body.result?.block?.header?.time;
+  if (!t || Number.isNaN(Date.parse(t))) throw new ChainError("block without a time", "bad_response");
+  return t;
+}
+
 /** The Belfry subscription realm on onyx (E-004). */
 export const BELFRY_REALM = "gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belfry";

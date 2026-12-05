@@ -5,6 +5,7 @@
 import { cacheLife } from "next/cache";
 import { learnVolatile } from "@core/diff";
 import { callsTo, chainHeight, DEMO_LIVE_AT, DEMO_PAGE, ONYX, parsePagePath, renderPage, type RealmCall } from "@core/onyx";
+import { lastDelivery, type Delivered } from "./deliveries";
 
 export type PageRead = {
   page: string;
@@ -17,7 +18,8 @@ export type PageRead = {
   readAt: string;
 };
 
-export type DemoState = { ok: true; read: PageRead } | { ok: false; error: string; readAt: string };
+/** The page read, plus the relay's newest delivery for it (null when none, or when Neon didn't answer). */
+export type DemoState = { ok: true; read: PageRead; delivery: Delivered | null } | { ok: false; error: string; readAt: string };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -45,7 +47,8 @@ export async function readDemo(): Promise<DemoState> {
   "use cache";
   cacheLife("minutes");
   try {
-    return { ok: true, read: await readPage(DEMO_PAGE, DEMO_LIVE_AT) };
+    const [read, delivery] = await Promise.all([readPage(DEMO_PAGE, DEMO_LIVE_AT), lastDelivery(DEMO_PAGE).catch(() => null)]);
+    return { ok: true, read, delivery };
   } catch (err) {
     return { ok: false, error: (err as Error).message, readAt: new Date().toISOString() };
   }
