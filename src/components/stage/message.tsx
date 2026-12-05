@@ -115,8 +115,7 @@ export function Message({ id, page, view, arriveKey, stampKey }: { id?: string; 
       <footer className={s.slipFoot}>
         <span className={s.slipFacts}>
           <span>
-            {f.func ? `${f.func}()` : "no direct call: found by re-reading the page"}
-            {f.caller ? ` by ${who(f.caller)}` : ""}
+            {f.func ? `${f.func}()${f.caller ? ` by ${who(f.caller)}` : ""}` : "no call to this realm: found by re-reading the page"}
           </span>
           {f.tx ? (
             <span>
@@ -124,6 +123,7 @@ export function Message({ id, page, view, arriveKey, stampKey }: { id?: string; 
               <a href={gnoscanTx(f.tx)} target="_blank" rel="noopener noreferrer" title={f.tx}>
                 {short(f.tx)}
               </a>
+              {!f.func && f.caller ? ` from ${who(f.caller)}` : ""}
             </span>
           ) : null}
           {view.kind === "delivered" ? <span>{`${view.d.chats} ${view.d.chats === 1 ? "chat" : "chats"}`}</span> : null}

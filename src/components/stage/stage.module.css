@@ -644,6 +644,22 @@
   .field { padding: 0 1rem; }
 }
 
+/* ---------- 48rem+: tablets: the form and the trace beside the page and its ping ---------- */
+@media (min-width: 48rem) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "hero hero" "form col" "trace col";
+    column-gap: 2rem;
+    padding-inline: 2rem;
+  }
+  .traceArea { align-self: start; }
+}
+/* the half-width column is phone-narrow: the path field keeps the whole row */
+@media (min-width: 48rem) and (max-width: 63.999rem) {
+  .form { flex-direction: column; }
+}
+
 /* ---------- 64rem+: the scene goes behind the composition ---------- */
 @media (min-width: 64rem) {
   /* the slip itself sits beside the claim here */
