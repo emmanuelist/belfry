@@ -11,6 +11,7 @@ const eslintConfig = defineConfig([
     "gno/**",
     "internal/**",
     "ui-audit/**",
+    ".playwright-mcp/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

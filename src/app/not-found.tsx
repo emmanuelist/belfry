@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Shell } from "@/components/chrome/shell";
+
+export const metadata: Metadata = { title: "Not found · Belfry" };
 
 export default function NotFound() {
   return (

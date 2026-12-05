@@ -458,7 +458,8 @@
   gap: 0.5rem;
   margin: 0.75rem 0 0.5rem;
   font-size: var(--text-small);
-  color: var(--color-text-faint);
+  /* it can sit over the scene's lit windows at desktop widths: muted, not faint, keeps it above 4.5:1 */
+  color: var(--color-text-muted);
 }
 .caption::before {
   content: "";
@@ -517,7 +518,7 @@
 /* added: a lamplit highlighter band on the paper; removed: rust ink, struck */
 .slipAdd { font-weight: 600; }
 .slipAdd > span:first-child { color: var(--color-ink-bronze); }
-.slipAdd mark { background: var(--color-highlight); color: inherit; padding: 0 0.15em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.slipAdd mark { background: var(--color-highlight); color: inherit; padding: 0 0.3em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .slipDel { color: var(--color-ink-rust); text-decoration: line-through; }
 .slipMore { color: var(--ink-soft); font-style: italic; }
 .slipNone { margin-top: 0.625rem; font-size: var(--text-small); color: var(--ink-soft); }

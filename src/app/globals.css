@@ -90,6 +90,12 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* no lone last word on a paragraph or list item */
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
   ::selection {
     background: var(--color-bronze);
     color: var(--color-on-bronze);
