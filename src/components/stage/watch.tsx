@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BELFRY_REALM, gnoscanTx, gnowebUrl } from "@core/onyx";
 import type { Watch as WatchRow } from "@core/ping";
-import { call, connect, FEE_UGNOT, INSTALL_URL, linkCode, WalletError, type Sent } from "@/lib/adena";
+import { call, connect, INSTALL_URL, linkCode, WalletError, type Sent } from "@/lib/adena";
 import site from "@/lib/site.json";
 import s from "./stage.module.css";
 
@@ -13,7 +13,6 @@ import s from "./stage.module.css";
 
 const fmt = (n: number) => new Intl.NumberFormat("en-US").format(n);
 const short = (h: string) => (h.length > 16 ? `${h.slice(0, 8)}…${h.slice(-6)}` : h);
-const GNOT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 6 }).format(FEE_UGNOT / 1_000_000);
 
 /** The page's headings, in order and without repeats: the sections a watch can narrow to. */
 export function headingsOf(render: string | null): string[] {
@@ -58,6 +57,13 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
   const [watched, setWatched] = useState<Watched | null>(null);
   const [linked, setLinked] = useState<Linked | null>(null);
   const [error, setError] = useState<{ text: string; install?: boolean } | null>(null);
+  // The extension injects window.adena shortly after load. Without it (a phone, or a browser
+  // without the extension), say so before the visitor presses the button.
+  const [noWallet, setNoWallet] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setNoWallet(!window.adena), 1500);
+    return () => window.clearTimeout(t);
+  }, []);
   const name = page.replace(/^gno\.land\/r\//, "");
   // The same short form as the page card: an address-length namespace loses its middle.
   const shortName = name.replace(/^(g1[0-9a-z]{4})[0-9a-z]+([0-9a-z]{7})\//, "$1…$2/");
@@ -141,8 +147,10 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
           <p className={s.watchFine} aria-live="polite">
             {busy ? (
               <span className={s.watchBusy}>{BUSY_TEXT[busy]}</span>
+            ) : noWallet ? (
+              <>Watching needs the Adena wallet extension in a desktop browser. Previewing pages works anywhere.</>
             ) : (
-              <>Watching signs one call to the Belfry realm on onyx · fee {GNOT} GNOT in test tokens.</>
+              <>Watching signs one call to the Belfry realm on onyx. Adena shows the test-GNOT fee before you approve.</>
             )}
           </p>
         </>
@@ -193,7 +201,7 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
                 {busy ? (
                   <span className={s.watchBusy}>{BUSY_TEXT[busy]}</span>
                 ) : (
-                  <>Pings go to Telegram. This signs a one-time code&apos;s hash onto the realm, fee {GNOT} GNOT, then opens the bot.</>
+                  <>Pings go to Telegram. This signs a one-time code&apos;s hash onto the realm, then opens the bot.</>
                 )}
               </p>
             </>

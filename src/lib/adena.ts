@@ -40,7 +40,7 @@ declare global {
 }
 
 export const INSTALL_URL = "https://www.adena.app/";
-/** Testnet fee for every Belfry call: 1 GNOT, the fee that cleared from gnokey (docs/CONTEXT.md). */
+/** The fee Belfry asks for. Adena replaces it with its own estimate (about 0.006-0.009 GNOT for Belfry calls on onyx, docs/CONTEXT.md), so the site never quotes it. */
 export const FEE_UGNOT = 1_000_000;
 
 export type WalletErrorKind = "missing" | "locked" | "no_account" | "rejected" | "network" | "failed";
@@ -56,7 +56,7 @@ export class WalletError extends Error {
 /** The extension injects window.adena after page load; give it a moment before calling it missing. */
 async function adena(): Promise<AdenaWallet> {
   for (let i = 0; i < 10 && !window.adena; i++) await new Promise((r) => setTimeout(r, 100));
-  if (!window.adena) throw new WalletError("missing", "Adena isn't installed in this browser.");
+  if (!window.adena) throw new WalletError("missing", "Adena isn't installed in this browser. It's an extension for desktop browsers.");
   return window.adena;
 }
 

@@ -1,6 +1,9 @@
 import { getImageProps } from "next/image";
+import { Footer } from "@/components/chrome/footer";
+import { Home as Below } from "@/components/home/home";
 import { Stage } from "@/components/stage/stage";
 import { readDemo } from "@/lib/demo";
+import { readWatchSummary } from "@/lib/watches";
 import site from "@/lib/site.json";
 import tall from "@/assets/scene/village-tall.jpg";
 import wide from "@/assets/scene/village.jpg";
@@ -27,7 +30,7 @@ function Scene() {
 }
 
 export default async function Home() {
-  const demo = await readDemo();
+  const [demo, watches] = await Promise.all([readDemo(), readWatchSummary()]);
   // Display typography only: a typographic apostrophe in the headline. The words stay verbatim.
   const [before, after] = site.thesis.replace(/'/g, "\u2019").split(LIT);
   const heading = (
@@ -37,5 +40,13 @@ export default async function Home() {
       {after}
     </>
   );
-  return <Stage demo={demo} scene={<Scene />} heading={heading} lede={site.lede} />;
+  return (
+    <>
+      <main>
+        <Stage demo={demo} scene={<Scene />} heading={heading} lede={site.lede} />
+        <Below demo={demo} watches={watches} />
+      </main>
+      <Footer />
+    </>
+  );
 }

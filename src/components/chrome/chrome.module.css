@@ -1,0 +1,82 @@
+/* The site's chrome outside the stage: the footer, and the header and frame of the inner pages. */
+
+.frame { display: flex; flex-direction: column; min-height: 100dvh; }
+.frame > main { flex: 1; }
+
+.word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  font: 400 1.5rem/1 var(--font-display);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.mark { width: 1.6rem; height: 1.6rem; flex: none; }
+
+.footer {
+  display: grid;
+  gap: 1.5rem;
+  padding: 2.5rem max(1rem, env(safe-area-inset-left)) calc(2rem + env(safe-area-inset-bottom));
+}
+.footBrand { display: grid; gap: 0.5rem; max-width: 30rem; }
+.footBrand p { margin: 0; font-size: var(--text-small); color: var(--color-text-faint); }
+.footNav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.footNav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--text-small);
+  color: var(--color-text-muted);
+}
+.footNav a:hover { color: var(--color-text); }
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem max(1rem, env(safe-area-inset-left)) 0;
+}
+.back { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-small); color: var(--color-text-muted); }
+.back:hover { color: var(--color-text); }
+.page {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 44rem;
+  padding: 2.5rem max(1rem, env(safe-area-inset-left)) 4rem;
+}
+.page h1 { margin: 0; font: 400 var(--text-display) / var(--text-display--line-height) var(--font-display); text-wrap: balance; }
+.page h2 { margin: 1rem 0 0; font: 400 var(--text-h2) / var(--text-h2--line-height) var(--font-display); }
+.page p, .page li { color: var(--color-text-muted); }
+.page p { margin: 0; }
+.page ul { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.5rem; list-style: disc; }
+.page li::marker { color: var(--color-bronze); }
+.page a { color: var(--color-text); }
+.page a:hover { color: var(--color-lit); }
+.page code { font: 400 0.9em var(--font-mono); color: var(--color-text); }
+.draft {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-divider);
+  border-left: 3px solid var(--color-bronze);
+  border-radius: 6px;
+  font-size: var(--text-small);
+}
+
+@media (min-width: 64rem) {
+  .footer { grid-template-columns: 1fr auto; align-items: end; padding: 3rem clamp(1.5rem, 3vw, 3.5rem) 2.5rem; }
+  .top { padding: 1.5rem clamp(1.5rem, 3vw, 3.5rem) 0; }
+  .page { padding: 4rem clamp(1.5rem, 3vw, 3.5rem) 6rem; }
+}
+
+.retry {
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-bronze);
+  color: var(--color-on-bronze);
+  font: 600 var(--text-body) var(--font-sans);
+  cursor: pointer;
+}
+.retry:hover { background: var(--color-lit); }

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Gloock, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
+import { origin } from "@/lib/origin";
 import site from "@/lib/site.json";
 import "./globals.css";
 
@@ -8,10 +9,6 @@ const gloock = Gloock({ weight: "400", subsets: ["latin"], variable: "--font-glo
 const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
-// Absolute URLs for the link-preview image: production, each Vercel preview, and locally.
-const host =
-  process.env.VERCEL_ENV === "production" ? process.env.VERCEL_PROJECT_PRODUCTION_URL : process.env.VERCEL_URL;
-const origin = host ? `https://${host}` : `http://localhost:${process.env.PORT ?? 3000}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(origin),

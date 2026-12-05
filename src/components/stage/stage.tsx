@@ -6,6 +6,7 @@ import { ChainError, DEMO_LIVE_AT, DEMO_PAGE, parsePagePath, type RealmCall } fr
 import type { DemoState } from "@/lib/demo";
 import { caption, Message, type FromTx, type PingView } from "./message";
 import type { Delivered } from "@/lib/deliveries";
+import { Wordmark } from "@/components/brand/mark";
 import { Odometer } from "./odometer";
 import { PageCard } from "./page-card";
 import { Trace } from "./trace";
@@ -195,18 +196,38 @@ function useScene(stage: React.RefObject<HTMLDivElement | null>) {
 
 /* ---------------- the bell's voice: inharmonic partials, after the visitor's first gesture ---------------- */
 
+const SOUND_KEY = "belfry.sound";
+
+/** The toll, and whether the visitor wants it. Off is remembered on this device. */
 function useToll() {
   const ac = useRef<AudioContext | null>(null);
+  const [on, setOn] = useState(true);
+  const onRef = useRef(true);
   useEffect(() => {
+    const saved = localStorage.getItem(SOUND_KEY) !== "off";
+    onRef.current = saved;
+    // Read after hydration so the server's markup (sound on) never mismatches.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOn(saved);
     const wake = () => {
       ac.current ??= new AudioContext();
     };
     addEventListener("pointerdown", wake, { once: true });
     return () => removeEventListener("pointerdown", wake);
   }, []);
-  return useCallback(() => {
+  const toggle = useCallback(() => {
+    const next = !onRef.current;
+    onRef.current = next;
+    setOn(next);
+    try {
+      localStorage.setItem(SOUND_KEY, next ? "on" : "off");
+    } catch {
+      /* storage blocked: the choice lasts for this visit */
+    }
+  }, []);
+  const toll = useCallback(() => {
     const c = ac.current;
-    if (!c) return;
+    if (!c || !onRef.current) return;
     const t = c.currentTime;
     const f0 = 196;
     for (const [m, a, d] of [[0.5, 0.5, 4], [1, 0.9, 3.2], [1.19, 0.5, 2.4], [1.56, 0.35, 1.8], [2, 0.45, 1.6], [2.74, 0.25, 1.1], [3, 0.2, 1], [4.07, 0.12, 0.7]]) {
@@ -221,6 +242,16 @@ function useToll() {
       o.stop(t + d);
     }
   }, []);
+  return { toll, sound: on, toggleSound: toggle };
+}
+
+function SoundIcon({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none" />
+      {on ? <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" />}
+    </svg>
+  );
 }
 
 /* ---------------- the stage ---------------- */
@@ -259,7 +290,7 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
 
   const stageRef = useRef<HTMLDivElement>(null);
   const { canvas: canvasRef, ring, fireSpark, reduce } = useScene(stageRef);
-  const toll = useToll();
+  const { toll, sound, toggleSound } = useToll();
 
   // Mutable mirrors for the poll loop.
   const pageRef = useRef(page);
@@ -470,14 +501,26 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
       <canvas ref={canvasRef} className={s.rings} aria-hidden="true" />
 
       <header className={s.header}>
-        <div className={s.word}>Belfry</div>
-        <div className={s.pill}>
-          <span key={beatKey} className={`${s.dot} ${beatKey ? s.beat : ""}`} />
-          onyx-1 · block {height ? <Odometer value={height} group /> : "—"}
+        <Wordmark className={s.word} markClassName={s.mark} />
+        <div className={s.headEnd}>
+          <div className={s.pill}>
+            <span key={beatKey} className={`${s.dot} ${beatKey ? s.beat : ""}`} />
+            <span className={s.net}>onyx-1 · </span><span className={s.blk}>block </span>{height ? <Odometer value={height} group /> : "—"}
+          </div>
+          <button
+            type="button"
+            className={s.sound}
+            aria-pressed={sound}
+            aria-label="Bell sound"
+            title={sound ? "Bell sound on" : "Bell sound off"}
+            onClick={toggleSound}
+          >
+            <SoundIcon on={sound} />
+          </button>
         </div>
       </header>
 
-      <main className={s.grid}>
+      <div className={s.grid}>
         <section className={s.hero}>
           <h1 className={s.h1}>{heading}</h1>
           <p className={s.lede}>{lede}</p>
@@ -561,7 +604,7 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
             Replay the last real change
           </button>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

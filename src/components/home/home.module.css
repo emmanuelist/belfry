@@ -1,0 +1,130 @@
+/* Below the first screen (D-010). Editorial and quiet: the stage above is the spectacle. Night ground,
+   parchment text, chain values in mono, bronze only for the strike numerals, lit only for a changed line. */
+
+.home {
+  display: grid;
+  gap: 0;
+  padding: 0 1rem;
+  border-top: 1px solid var(--color-divider);
+}
+.section {
+  display: grid;
+  gap: 1.25rem;
+  padding: 3rem 0;
+  border-bottom: 1px solid var(--color-divider);
+  min-width: 0;
+}
+.h2 {
+  margin: 0;
+  max-width: 18ch;
+  font: 400 var(--text-h2) / var(--text-h2--line-height) var(--font-display);
+  text-wrap: balance;
+}
+.h3 {
+  margin: 0;
+  font: 600 var(--text-lede) / 1.3 var(--font-sans);
+}
+.steps {
+  display: grid;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0 0.75rem;
+}
+.num {
+  font: 400 1.5rem/1.2 var(--font-display);
+  color: var(--color-bronze);
+}
+.stepBody,
+.prose {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  max-width: 44rem;
+}
+.stepBody p,
+.prose p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.specimen {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-divider);
+  border-radius: 10px;
+  background: var(--color-surface-raised);
+  font: 400 var(--text-small) / 1.6 var(--font-mono);
+  color: var(--color-text) !important;
+  overflow-wrap: anywhere;
+}
+.k { color: var(--color-bronze); }
+.nw { white-space: nowrap; }
+.arrow { color: var(--color-text-faint); padding-inline: 0.25rem; }
+.note { display: block; margin-top: 0.25rem; color: var(--color-text-faint); }
+.note a { color: var(--color-text-muted); }
+.lit { color: var(--color-lit); }
+.tableCap { font-size: var(--text-small); }
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 400 var(--text-small) / 1.45 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.table th {
+  padding: 0 0 0.5rem;
+  text-align: left;
+  font: 700 var(--text-label) var(--font-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+.table th:not(:first-child),
+.table td:not(:first-child) { text-align: right; padding-left: 1rem; white-space: nowrap; }
+.table td {
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--color-divider);
+  overflow-wrap: break-word;
+}
+.since { display: none; }
+@media (min-width: 30rem) { .since { display: table-cell; } }
+.table a { color: var(--color-text); }
+.table a:hover { color: var(--color-lit); }
+.tag {
+  margin-left: 0.5rem;
+  padding: 0.0625rem 0.375rem;
+  border: 1px solid var(--color-divider);
+  border-radius: 4px;
+  font: 500 var(--text-label) var(--font-sans);
+  color: var(--color-text-faint);
+}
+.limits {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  max-width: 44rem;
+  list-style: none;
+  color: var(--color-text-muted);
+}
+.limits b { color: var(--color-text); font-weight: 600; }
+.limits a,
+.manage a { color: var(--color-text); }
+.limits a:hover,
+.manage a:hover { color: var(--color-lit); }
+.manage { margin: 0; max-width: 44rem; font-size: var(--text-small); color: var(--color-text-faint); }
+
+/* Desktop: the heading holds the left column, the content reads in the right. */
+@media (min-width: 64rem) {
+  .home { padding: 0 clamp(1.5rem, 3vw, 3.5rem); }
+  .section {
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    column-gap: clamp(2rem, 5vw, 6rem);
+    padding: 4.5rem 0;
+  }
+  .section > :not(.h2) { grid-column: 2; }
+  .h2 { grid-row: 1 / span 3; align-self: start; position: sticky; top: 2rem; }
+}

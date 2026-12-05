@@ -57,10 +57,38 @@
   padding: 1rem max(1rem, env(safe-area-inset-left)) 0;
 }
 .word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
   font-family: var(--font-display);
   font-size: 1.5rem;
   line-height: 1;
+  color: var(--color-text);
+  text-decoration: none;
 }
+.mark { width: 1.6rem; height: 1.6rem; flex: none; }
+.headEnd { display: flex; align-items: center; gap: 0.5rem; }
+/* Under 26rem the network name goes; the block stays. */
+.net { display: none; }
+@media (min-width: 26rem) { .net { display: inline; } }
+/* At the narrowest phones the pill keeps only the beating dot and the height. */
+.blk { display: none; }
+@media (min-width: 22.5rem) { .blk { display: inline; } }
+.sound {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-divider);
+  border-radius: 50%;
+  background: var(--color-glass);
+  backdrop-filter: blur(8px);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.sound:hover { color: var(--color-text); }
+.sound[aria-pressed="false"] { color: var(--color-text-faint); }
 .pill {
   display: flex;
   align-items: center;
@@ -475,7 +503,7 @@
 .slipFoot a:focus-visible { outline-color: var(--ink); }
 .sending::after { content: "…"; display: inline-block; width: 1.2em; animation: sending 1.2s steps(4) infinite; overflow: hidden; vertical-align: bottom; }
 @keyframes sending { 0% { width: 0; } 100% { width: 1.2em; } }
-.stamp { animation: stamp 0.6s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.stamp { animation: stamp 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes stamp { 0% { transform: scale(1.6); opacity: 0; } }
 .arrive { animation: arrive 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
 .arrive .slipAdd { animation: plus 1.2s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
