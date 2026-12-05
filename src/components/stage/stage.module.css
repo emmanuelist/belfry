@@ -628,19 +628,22 @@
 .stats b { color: var(--color-text); font: 500 1rem var(--font-mono); font-variant-numeric: tabular-nums; }
 .stats .r b { color: var(--color-lit); }
 .stats .q b { color: var(--color-noise); }
+/* Replay sits at the end of the caption, between the card and the slip it re-animates: one line tall, a 44 px tap area */
 .replay {
-  min-height: 44px;
-  width: 100%;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
+  flex: none;
+  margin: -0.8125rem -0.5rem -0.8125rem auto;
+  padding: 0.8125rem 0.5rem;
+  border: 0;
   background: none;
-  color: var(--color-text-muted);
+  color: var(--color-text);
   font: 500 var(--text-small) var(--font-sans);
+  text-decoration: underline;
+  text-decoration-color: var(--color-bronze);
+  text-underline-offset: 3px;
   cursor: pointer;
 }
-@media (hover: hover) and (pointer: fine) { .replay:hover:not(:disabled) { border-color: var(--color-bronze); color: var(--color-text); } }
-.replay:disabled { cursor: default; border-style: dashed; color: var(--color-text-faint); }
+@media (hover: hover) and (pointer: fine) { .replay:hover { color: var(--color-lit); } }
+.replay:focus-visible { outline: 2px solid var(--color-lit); outline-offset: -2px; border-radius: 6px; }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
 .chipsLabel { font: 500 var(--text-label) var(--font-mono); color: var(--color-text-faint); text-transform: uppercase; letter-spacing: 0.06em; }
 .chip {
@@ -659,7 +662,7 @@
 
 /* press feedback on every secondary control: a small, quick give */
 .chip, .replay, .sound, .back { transition: transform 160ms var(--ease-ring), border-color 0.15s, color 0.15s; }
-.chip:active:not(:disabled), .replay:active:not(:disabled), .sound:active, .back:active { transform: scale(0.97); }
+.chip:active:not(:disabled), .replay:active, .sound:active, .back:active { transform: scale(0.97); }
 
 /* a previewed page's text arrives instead of swapping in place */
 .swap { animation: swap 200ms var(--ease-ring); }
@@ -753,7 +756,6 @@
   .peg.pegLast.pegMid { transform: translateX(-50%); }
   .peg.pegLast.pegEnd { transform: translateX(-100%); }
   .traceCap { max-width: none; font-size: var(--text-small); }
-  .replay { width: auto; }
 }
 
 /* ---------- short desktop screens (up to ~990 px tall): keep the trace and its counts on the first screen ---------- */

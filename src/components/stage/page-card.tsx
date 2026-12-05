@@ -63,17 +63,31 @@ export function PageCard({
   useEffect(() => {
     if (body.current) body.current.scrollTop = 0;
   }, [page]);
-  // Long pages scroll inside the card; keep the lit change in view (newest lit line last).
+  const tail = useRef<HTMLDivElement>(null);
+  // Long pages scroll inside the card; keep the lit change in view (newest lit line last). The view
+  // starts on a whole line, just below the pinned height line, never on the tail of a wrapped one.
   useEffect(() => {
     const box = body.current;
-    const lit = box?.querySelectorAll<HTMLElement>(`.${s.rang}`);
-    const el = lit?.[lit.length - 1];
+    const rang = box?.querySelectorAll<HTMLElement>(`.${s.rang}`);
+    const el = rang?.[rang.length - 1];
     if (!box || !el) return;
-    const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
-    if (top < box.scrollTop || top + el.offsetHeight > box.scrollTop + box.clientHeight) {
-      const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-      box.scrollTo({ top: Math.max(0, top - box.clientHeight / 2), behavior: smooth ? "smooth" : "auto" });
+    const rel = (n: HTMLElement) => n.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    const top = rel(el);
+    if (top >= box.scrollTop && top + el.offsetHeight <= box.scrollTop + box.clientHeight) return;
+    // the lit change near the bottom, the lines before it above as context
+    let want = Math.max(0, top + el.offsetHeight + 16 - box.clientHeight);
+    const pin = box.querySelector<HTMLElement>(`.${s.pinned}`);
+    // once scrolled past, the pinned line covers its own height at the top (measured), plus 4 px of its fade
+    const cover = pin && want > rel(pin) ? pin.offsetHeight + 4 : 0;
+    const first = ([...box.children] as HTMLElement[]).find((n) => n !== pin && n !== tail.current && rel(n) >= want + cover);
+    if (first) want = Math.min(rel(first) - cover, top);
+    // room below the last line, so a view that starts on a whole line can still scroll that far
+    if (tail.current) {
+      const room = box.scrollHeight - tail.current.offsetHeight - box.clientHeight;
+      tail.current.style.height = `${Math.max(0, Math.ceil(want - room))}px`;
     }
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    box.scrollTo({ top: want, behavior: smooth ? "smooth" : "auto" });
   }, [slamKey, render]);
 
   const lines = (render ?? "")
@@ -131,6 +145,7 @@ export function PageCard({
             );
           })
         )}
+        <div ref={tail} aria-hidden="true" />
       </div>
     </section>
   );

@@ -483,13 +483,29 @@ export function Stage({
     setFormError(null);
     let target: string;
     try {
-      const raw = input.trim();
+      // Empty: preview the page the placeholder names, rather than refusing a field that looks filled.
+      const raw = input.trim() || "gov/dao";
+      if (!input.trim()) setInput(raw);
       target = parsePagePath(raw.startsWith("gno.land/") || /^https?:/.test(raw) ? raw : `gno.land/r/${raw}`).path;
     } catch (err) {
       setFormError({ text: (err as Error).message });
       return;
     }
     await preview(target);
+  };
+
+  // The strike happens on the card and the slip: bring them into view first when they're off screen.
+  const replay = () => {
+    if (!view) return;
+    const col = colRef.current;
+    if (col) {
+      const r = col.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight - 120) {
+        const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        col.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+      }
+    }
+    strike(view, true);
   };
 
   const preview = async (target: string) => {
@@ -655,7 +671,14 @@ export function Stage({
 
         <div className={s.col} ref={colRef}>
           <PageCard page={page} render={render} volatile={volatile} lit={lit} slamKey={slamKey} flick={flick} status={status} />
-          <div className={s.caption} data-kind={view?.kind ?? "none"}>{caption(view)}</div>
+          <div className={s.caption} data-kind={view?.kind ?? "none"}>
+            <span>{caption(view)}</span>
+            {view ? (
+              <button className={s.replay} type="button" onClick={replay}>
+                Replay
+              </button>
+            ) : null}
+          </div>
           <Message id="ping" page={page} view={view} arriveKey={arriveKey} stampKey={stampKey} />
         </div>
 
@@ -689,26 +712,6 @@ export function Stage({
               </span>
             </div>
           )}
-          <button
-            className={s.replay}
-            type="button"
-            disabled={!view}
-            onClick={() => {
-              if (!view) return;
-              // The strike happens on the card and the slip: bring them into view first when they're off screen.
-              const col = colRef.current;
-              if (col) {
-                const r = col.getBoundingClientRect();
-                if (r.bottom < 0 || r.top > innerHeight - 120) {
-                  const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-                  col.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
-                }
-              }
-              strike(view, true);
-            }}
-          >
-            {view ? "Replay the last real change" : "No change on this page to replay yet"}
-          </button>
         </div>
       </div>
     </div>
