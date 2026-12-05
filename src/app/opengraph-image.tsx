@@ -26,7 +26,6 @@ async function delivery(): Promise<Delivered | null> {
   return lastDelivery(DEMO_PAGE).catch(() => null);
 }
 
-const file = (p: string) => readFile(join(process.cwd(), p));
 const clock = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" }).format(new Date(iso));
 const fmt = (n: number) => new Intl.NumberFormat("en-US").format(n);
@@ -95,10 +94,10 @@ function Slip({ d }: { d: Delivered }) {
 
 export default async function Image() {
   const [scene, gloock, hanken, mono, d] = await Promise.all([
-    file("src/assets/scene/village.jpg"),
-    file("src/assets/fonts/Gloock-Regular.ttf"),
-    file("src/assets/fonts/HankenGrotesk-Medium.ttf"),
-    file("src/assets/fonts/JetBrainsMono-Regular.ttf"),
+    readFile(join(process.cwd(), "src/assets/scene/village.jpg")),
+    readFile(join(process.cwd(), "src/assets/fonts/Gloock-Regular.ttf")),
+    readFile(join(process.cwd(), "src/assets/fonts/HankenGrotesk-Medium.ttf")),
+    readFile(join(process.cwd(), "src/assets/fonts/JetBrainsMono-Regular.ttf")),
     delivery(),
   ]);
   const [before, after] = site.thesis.replace(/'/g, "’").split(LIT_WORDS);
