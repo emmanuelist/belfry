@@ -81,3 +81,11 @@
 .relayOff::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 0.5rem; height: 0.5rem; border-radius: 50%; }
 .relayOk::before { background: var(--color-patina); }
 .relayOff::before { background: none; border: 1.5px solid var(--color-text-muted); box-sizing: border-box; }
+/* rows span the list: the inner pages cap li at 65ch for prose, which left the row rules shorter than the list's */
+.list .row { max-width: none; }
+/* wide screens: the list widens past the 44rem prose column and each watch reads as one table line */
+@media (min-width: 64rem) {
+  .list { width: min(72rem, calc(100vw - 2 * 2.6875rem)); }
+  .what { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.15fr); align-items: baseline; column-gap: 1.5rem; flex: 1; }
+  .row { flex-wrap: nowrap; }
+}

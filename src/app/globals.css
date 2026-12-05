@@ -71,7 +71,7 @@
   --color-ink-bronze: oklch(0.47 0.1 65);
   --color-highlight: oklch(0.879 0.117 80.6 / 0.5);
   --color-accent: var(--color-bronze);
-  --color-danger: oklch(0.72 0.15 30);
+  --color-danger: oklch(0.74 0.16 15);
 
   --container-page: 90rem;
 }
