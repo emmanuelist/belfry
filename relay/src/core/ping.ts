@@ -2,7 +2,7 @@
 // watcher receives, the realm's watch list, Gno-formatted values, and the Telegram link payload.
 
 import type { LineDiff } from "./diff.ts";
-import type { RealmCall } from "./onyx.ts";
+import type { ChainTx, RealmCall } from "./onyx.ts";
 
 /* ---------------- sections ---------------- */
 
@@ -40,6 +40,8 @@ export type Ping = {
   calls: RealmCall[];
   diff: LineDiff;
   gnoweb: string;
+  /** Set when the sweep found the change by re-reading: no call to this realm in (from, to]. */
+  indirect?: { from: number; to: number; txs: ChainTx[] };
 };
 
 const fmt = (n: number) => new Intl.NumberFormat("en-US").format(n);
@@ -56,7 +58,9 @@ export function pingText(p: Ping): string {
   const name = p.page.replace(/^gno\.land/, "");
   const head = `${name}${p.section ? ` · ${p.section}` : ""} changed`;
   const call = p.calls.at(-1);
-  const proof = call
+  const proof = p.indirect
+    ? indirectProof(p.indirect)
+    : call
     ? [`block ${fmt(call.height)} · tx ${call.hash}`, `${call.func}() by ${call.caller}`]
     : [`block ${fmt(p.height)} · no direct call to this realm; found by re-reading the page`];
   if (p.calls.length > 1) proof.push(`(+${p.calls.length - 1} earlier call${p.calls.length > 2 ? "s" : ""} since the last ping)`);
@@ -64,6 +68,21 @@ export function pingText(p: Ping): string {
   const shown = lines.slice(0, MAX_PING_LINES);
   if (lines.length > shown.length) shown.push(`… and ${lines.length - shown.length} more lines`);
   return [head, ...proof, "", ...shown, "", p.gnoweb].join("\n");
+}
+
+function indirectProof(r: { from: number; to: number; txs: ChainTx[] }): string[] {
+  const out = [`found by re-reading the page: no call to this realm in blocks ${fmt(r.from + 1)}–${fmt(r.to)}`];
+  const one = r.txs.length === 1 ? r.txs[0] : null;
+  if (one) {
+    out.push(`block ${fmt(one.height)} · tx ${one.hash}`);
+    const what = one.func ? `${one.func}()` : one.kind || "a transaction";
+    out.push(`${what}${one.pkg ? ` on ${one.pkg.replace(/^gno\.land/, "")}` : ""}${one.caller ? ` by ${one.caller}` : ""}`);
+  } else if (r.txs.length > 1) {
+    out.push(`${r.txs.length} transactions in that range, none to this realm`);
+  } else {
+    out.push("no transactions in that range");
+  }
+  return out;
 }
 
 /* ---------------- realm values ---------------- */

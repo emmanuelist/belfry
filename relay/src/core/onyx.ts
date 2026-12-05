@@ -133,6 +133,46 @@ export async function callsTo(pkg: string, after: number, net: Network = ONYX, l
   return out.sort((a, b) => a.height - b.height);
 }
 
+/** Any transaction in a block range, summarised by its first message. Used to explain an indirect change. */
+export type ChainTx = { hash: string; height: number; kind: string; caller: string; func: string; pkg: string };
+
+/**
+ * Every transaction with after < height <= upTo, oldest first (verified on onyx 2026-12-05: the
+ * belltower Ring at 1641898 comes back with typeUrl "exec"). The sweep cites the one transaction
+ * when a range holds exactly one.
+ */
+export async function txsBetween(after: number, upTo: number, net: Network = ONYX, limit = 100): Promise<ChainTx[]> {
+  const lo = Math.floor(after);
+  const hi = Math.floor(upTo);
+  if (!(hi > lo)) return [];
+  const query = `{ getTransactions(where:{ block_height:{gt:${lo}, lt:${hi + 1}} }, limit:${limit}){ hash block_height messages{ typeUrl value{ ... on MsgCall{ caller func pkg_path } ... on MsgRun{ caller package{ path } } ... on MsgAddPackage{ creator package{ path } } } } } }`;
+  const res = await fetchRetry(net.indexer, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ query }),
+  });
+  const body = (await res.json()) as {
+    data?: { getTransactions?: { hash: string; block_height: number; messages: { typeUrl?: string; value: Record<string, unknown> }[] }[] };
+    errors?: { message: string }[];
+  };
+  if (body.errors?.length) throw new ChainError(`indexer: ${body.errors[0].message}`, "bad_response");
+  return (body.data?.getTransactions ?? [])
+    .map((tx) => {
+      const m = tx.messages[0] ?? { value: {} };
+      const v = m.value ?? {};
+      const pkgObj = v.package as { path?: string } | undefined;
+      return {
+        hash: tx.hash,
+        height: tx.block_height,
+        kind: String(m.typeUrl ?? ""),
+        caller: String(v.caller ?? v.creator ?? ""),
+        func: String(v.func ?? ""),
+        pkg: String(v.pkg_path ?? pkgObj?.path ?? ""),
+      };
+    })
+    .sort((a, b) => a.height - b.height);
+}
+
 /** A transaction on gnoscan (verified 2026-12-05 with the E-008 Post: block, func and fee shown). */
 export const gnoscanTx = (hash: string, net: Network = ONYX) =>
   `https://gnoscan.io/transactions/details?txhash=${encodeURIComponent(hash)}&chainId=${net.chainId}`;

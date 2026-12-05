@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { BELFRY_REALM, type RealmCall } from "./core/onyx.ts";
+import { BELFRY_REALM, type ChainTx, type RealmCall } from "./core/onyx.ts";
 import type { Watch } from "./core/ping.ts";
 import type { Change, Delivery, Snapshot, Sql } from "./db.ts";
 import { handleUpdate, processPage, retryPending, sweep, syncWatches, tick, type Deps, type Store } from "./relay.ts";
@@ -22,7 +22,7 @@ function world() {
   const usedCodes = new Set<string>();
   const deliveries: { id: number; key: string; chatId: number; text: string; status: string; mid: number | null }[] = [];
   const sent: { chatId: number; text: string }[] = [];
-  const chain = { height: 100, indexed: 100, render: page(100, ["#1 a"]), calls: [] as RealmCall[], realm: new Map<string, string>(), failSend: false };
+  const chain = { height: 100, indexed: 100, render: page(100, ["#1 a"]), calls: [] as RealmCall[], txs: [] as ChainTx[], realm: new Map<string, string>(), failSend: false };
 
   const db: Store = {
     getState: async (_s, k) => state.get(k) ?? null,
@@ -79,6 +79,7 @@ function world() {
       indexed: async () => chain.indexed,
       render: async () => chain.render,
       calls: async (_pkg, after) => chain.calls.filter((c) => c.height > after),
+      txs: async (after, upTo) => chain.txs.filter((x) => x.height > after && x.height <= upTo),
       qeval: async (_pkg, expr) => chain.realm.get(expr) ?? '("" string)',
     },
     tg: {
@@ -210,6 +211,73 @@ test("sweep leaves a change alone while the indexer is behind, so tick still pin
   await tick(w.deps);
   assert.equal(w.sent.length, 1);
   assert.match(w.sent[0].text, /block 170 · tx HASH170/);
+});
+
+const ropeTx = (height: number, hash = `rope${height}`): ChainTx => ({ hash, height, kind: "exec", caller: OWNER, func: "Pull", pkg: "gno.land/r/g1x/bellrope" });
+
+test("sweep: a change with no call to the page's realm pings once, citing the one transaction", async () => {
+  const w = await ready();
+  const from = w.snaps.get(PAGE)!.height;
+  w.chain.indexed = w.chain.height = 140;
+  w.chain.render = page(140, ["#1 a", "#2 from the rope"]);
+  w.chain.txs = [ropeTx(135, "ROPE135")];
+  assert.equal(await sweep(w.deps), 1);
+  const text = w.sent[0].text;
+  assert.match(text, new RegExp(`found by re-reading the page: no call to this realm in blocks ${from + 1}–140`));
+  assert.match(text, /block 135 · tx ROPE135/);
+  assert.match(text, /Pull\(\) on \/r\/g1x\/bellrope by g1qm9/);
+  assert.match(text, /^\+ - #2 from the rope$/m);
+  assert.equal(w.changes.at(-1)!.tx_hash, "ROPE135");
+  // The snapshot moved on: the next sweep sends nothing.
+  w.chain.height = w.chain.indexed = 141;
+  w.chain.render = page(141, ["#1 a", "#2 from the rope"]);
+  assert.equal(await sweep(w.deps), 0);
+  assert.equal(w.sent.length, 1);
+});
+
+test("sweep: several transactions in the range are counted, not guessed", async () => {
+  const w = await ready();
+  w.chain.indexed = w.chain.height = 140;
+  w.chain.render = page(140, ["#1 a", "#2 b"]);
+  w.chain.txs = [ropeTx(131), ropeTx(133), ropeTx(137)];
+  await sweep(w.deps);
+  assert.match(w.sent[0].text, /3 transactions in that range, none to this realm/);
+  assert.equal(w.changes.at(-1)!.tx_hash, null);
+});
+
+test("sweep: numbers that move with no transaction at all are learned, not pinged", async () => {
+  const w = await ready();
+  const snap = w.snaps.get(PAGE)!;
+  w.snaps.set(PAGE, { ...snap, render: page(snap.height, ["price 5"]) });
+  w.chain.indexed = w.chain.height = 140;
+  w.chain.render = page(140, ["price 6"]);
+  w.chain.txs = [];
+  assert.equal(await sweep(w.deps), 0);
+  assert.equal(w.snaps.get(PAGE)!.volatile.length, 2);
+});
+
+test("sweep: a number moved by another realm's transaction still pings", async () => {
+  const w = await ready();
+  const snap = w.snaps.get(PAGE)!;
+  w.snaps.set(PAGE, { ...snap, render: page(snap.height, ["balance 5"]) });
+  w.chain.indexed = w.chain.height = 140;
+  w.chain.render = page(140, ["balance 7"]);
+  w.chain.txs = [ropeTx(139)];
+  assert.equal(await sweep(w.deps), 1);
+  assert.match(w.sent[0].text, /^\+ - balance 7$/m);
+  assert.match(w.sent[0].text, /^− - balance 5$/m);
+  assert.equal(w.snaps.get(PAGE)!.volatile.length, 1, "nothing new was learned");
+});
+
+test("sweep: a watch created after the last read is not pinged for the change", async () => {
+  const w = await ready();
+  const at = w.snaps.get(PAGE)!.height;
+  w.watches.set(1, { ...w.watches.get(1)!, height: at + 5 });
+  w.chain.indexed = w.chain.height = 140;
+  w.chain.render = page(140, ["#1 a", "#2 b"]);
+  w.chain.txs = [ropeTx(139)];
+  assert.equal(await sweep(w.deps), 0);
+  assert.equal(w.changes.length, 1, "the change is still logged");
 });
 
 test("pending deliveries from a stopped run are retried", async () => {

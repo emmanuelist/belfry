@@ -2,12 +2,12 @@
 // SIGTERM:
 //   tick      every 3 s: cursor → indexer height, re-render touched pages, ping linked chats
 //   watches   every 30 s: mirror new watches from the belfry realm (removed ones every 5 min)
-//   sweep     every 60 s: learn volatile tokens on untouched pages
+//   sweep     every 60 s: re-read untouched pages; learn volatile tokens, ping indirect changes
 //   bot       long-polls Telegram for /start <address>_<code> and /stop
 // A heartbeat row in Neon (relay_heartbeat) and an HTTP 200 on :8080 show it is alive.
 
 import { createServer } from "node:http";
-import { callsTo, chainHeight, indexedHeight, qeval, renderPage } from "./core/onyx.ts";
+import { callsTo, chainHeight, indexedHeight, qeval, renderPage, txsBetween } from "./core/onyx.ts";
 import * as db from "./db.ts";
 import { handleUpdate, retryPending, sweep, syncWatches, tick, type Deps } from "./relay.ts";
 import { telegram } from "./telegram.ts";
@@ -22,7 +22,7 @@ const tg = telegram();
 const deps: Deps = {
   sql,
   db,
-  chain: { height: () => chainHeight(), indexed: () => indexedHeight(), render: (p) => renderPage(p), calls: (pkg, after) => callsTo(pkg, after), qeval: (pkg, e) => qeval(pkg, e) },
+  chain: { height: () => chainHeight(), indexed: () => indexedHeight(), render: (p) => renderPage(p), calls: (pkg, after) => callsTo(pkg, after), txs: (a, b) => txsBetween(a, b), qeval: (pkg, e) => qeval(pkg, e) },
   tg,
   log,
   siteUrl: process.env.SITE_URL ?? "https://belfry-sandy.vercel.app",

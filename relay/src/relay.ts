@@ -13,7 +13,7 @@
 
 import { createHash } from "node:crypto";
 import { changed, diffLines, learnVolatile, onlyNumbersMoved, type LineDiff, type Volatile } from "./core/diff.ts";
-import { BELFRY_REALM, gnowebUrl, parsePagePath, type RealmCall } from "./core/onyx.ts";
+import { BELFRY_REALM, gnowebUrl, parsePagePath, type ChainTx, type RealmCall } from "./core/onyx.ts";
 import { parseGnoValue, parseLinkPayload, parseWatches, pingText, sectionOf, type Watch } from "./core/ping.ts";
 import type * as Db from "./db.ts";
 import type { Update } from "./telegram.ts";
@@ -23,6 +23,8 @@ export type Chain = {
   indexed(): Promise<number>;
   render(path: string): Promise<string>;
   calls(pkg: string, after: number): Promise<RealmCall[]>;
+  /** Every transaction with after < height <= upTo (the sweep's explanation of an indirect change). */
+  txs(after: number, upTo: number): Promise<ChainTx[]>;
   qeval(pkg: string, expr: string): Promise<string>;
 };
 
@@ -86,6 +88,39 @@ export async function baseline(d: Deps, path: string): Promise<Db.Snapshot> {
   return d.db.saveSnapshot(d.sql, { path, render: r1, height: h1, volatile });
 }
 
+/** Sends one change to every chat of every watch whose section changed. Returns messages sent. */
+async function deliver(
+  d: Deps,
+  path: string,
+  watches: Watch[],
+  prev: string,
+  next: string,
+  vol: Volatile,
+  changeId: number,
+  keyTail: string,
+  text: (w: Watch, diff: LineDiff) => string,
+): Promise<number> {
+  let sent = 0;
+  for (const w of watches) {
+    const diff = sectionDiff(prev, next, w.section, vol);
+    if (!diff || !changed(diff)) continue;
+    const body = text(w, diff);
+    for (const chatId of await d.db.chatsFor(d.sql, w.owner)) {
+      const claim = await d.db.claimDelivery(d.sql, { key: `${w.id}:${chatId}:${keyTail}`, watchId: w.id, chatId, changeId, text: body });
+      if (!claim) continue;
+      try {
+        const msg = await d.tg.send(chatId, body);
+        await d.db.finishDelivery(d.sql, claim.id, { messageId: msg.message_id });
+        sent++;
+      } catch (err) {
+        await d.db.finishDelivery(d.sql, claim.id, { error: (err as Error).message.slice(0, 300) });
+        d.log(`delivery ${claim.id} failed: ${(err as Error).message}`);
+      }
+    }
+  }
+  return sent;
+}
+
 /** Re-renders one touched page and pings every watch on it whose section changed. Returns pings sent. */
 export async function processPage(d: Deps, path: string, watches: Watch[], calls: RealmCall[], height: number): Promise<number> {
   const snap = await d.db.getSnapshot(d.sql, path);
@@ -112,24 +147,9 @@ export async function processPage(d: Deps, path: string, watches: Watch[], calls
   });
   d.log(`change ${path} at ${last.height} tx ${last.hash}: +${full.added.length} -${full.removed.length}`);
 
-  let sent = 0;
-  for (const w of watches) {
-    const diff = sectionDiff(snap.render, render, w.section, vol);
-    if (!diff || !changed(diff)) continue;
-    const text = pingText({ page: path, section: w.section, height: last.height, calls, diff, gnoweb: gnowebUrl(path) });
-    for (const chatId of await d.db.chatsFor(d.sql, w.owner)) {
-      const claim = await d.db.claimDelivery(d.sql, { key: `${w.id}:${chatId}:${last.hash}`, watchId: w.id, chatId, changeId: change.id, text });
-      if (!claim) continue;
-      try {
-        const msg = await d.tg.send(chatId, text);
-        await d.db.finishDelivery(d.sql, claim.id, { messageId: msg.message_id });
-        sent++;
-      } catch (err) {
-        await d.db.finishDelivery(d.sql, claim.id, { error: (err as Error).message.slice(0, 300) });
-        d.log(`delivery ${claim.id} failed: ${(err as Error).message}`);
-      }
-    }
-  }
+  const sent = await deliver(d, path, watches, snap.render, render, vol, change.id, last.hash, (w, diff) =>
+    pingText({ page: path, section: w.section, height: last.height, calls, diff, gnoweb: gnowebUrl(path) }),
+  );
   await d.db.saveSnapshot(d.sql, { path, render, height, volatile: [...vol] });
   return sent;
 }
@@ -171,9 +191,15 @@ export async function tick(d: Deps): Promise<number> {
   return next;
 }
 
-/** Re-reads watched pages no call has touched since their snapshot, to learn volatile tokens. */
-export async function sweep(d: Deps): Promise<void> {
+/**
+ * Re-reads watched pages that no call to their own realm has touched since their snapshot. A page
+ * can change without one: a call to another realm it reads from, a MsgRun, or time. Numbers that
+ * move across a range with no transaction at all are learned as volatile; any other change pings,
+ * saying it was found by re-reading and citing the range, and its one transaction when there is one.
+ */
+export async function sweep(d: Deps): Promise<number> {
   const watches = await d.db.activeWatches(d.sql);
+  let sent = 0;
   for (const path of new Set(watches.map((w) => w.path))) {
     const snap = await d.db.getSnapshot(d.sql, path);
     if (!snap) {
@@ -184,23 +210,42 @@ export async function sweep(d: Deps): Promise<void> {
     const height = await d.chain.height();
     const render = await d.chain.render(path);
     // The indexer trails the chain by a few blocks. Until it has caught up to this render, a call
-    // it hasn't seen yet would look like an indirect change and its diff would be swallowed here.
+    // it hasn't seen yet would look like an indirect change.
     if ((await d.chain.indexed()) < height) continue;
     if ((await d.chain.calls(pkg, snap.height)).some((c) => c.height <= height)) continue; // tick handles it
     const vol = new Set(snap.volatile);
     const diff = diffLines(snap.render, render, vol);
     if (!changed(diff)) {
       await d.db.saveSnapshot(d.sql, { ...snap, render, height });
-    } else if (onlyNumbersMoved(diff)) {
+      continue;
+    }
+    const txs = await d.chain.txs(snap.height, height);
+    if (onlyNumbersMoved(diff) && txs.length === 0) {
       const learned = learnVolatile(snap.render, render, vol);
       d.log(`learned ${learned.size - vol.size} volatile token(s) on ${path}`);
       await d.db.saveSnapshot(d.sql, { path, render, height, volatile: [...learned] });
-    } else {
-      // An indirect change (MsgRun or a cross-realm call). Ringing for it is the M2 sweep.
-      d.log(`indirect change on ${path} at ${height}: +${diff.added.length} -${diff.removed.length} (not pinged in v1)`);
-      await d.db.saveSnapshot(d.sql, { ...snap, render, height });
+      continue;
     }
+    const one = txs.length === 1 ? txs[0] : null;
+    const change = await d.db.recordChange(d.sql, {
+      path,
+      block: one?.height ?? height,
+      txHash: one?.hash ?? null,
+      caller: one?.caller || null,
+      func: null, // no call to this page's realm: the slip says it was found by re-reading
+      added: diff.added,
+      removed: diff.removed,
+    });
+    d.log(`indirect change on ${path} in ${snap.height + 1}-${height} (${txs.length} tx): +${diff.added.length} -${diff.removed.length}`);
+    // A watch created after the last read does not get pinged for this change.
+    const eligible = watches.filter((w) => w.path === path && w.height <= snap.height);
+    const indirect = { from: snap.height, to: height, txs };
+    sent += await deliver(d, path, eligible, snap.render, render, vol, change.id, one?.hash ?? `range:${snap.height}-${height}`, (w, sdiff) =>
+      pingText({ page: path, section: w.section, height, calls: [], diff: sdiff, gnoweb: gnowebUrl(path), indirect }),
+    );
+    await d.db.saveSnapshot(d.sql, { path, render, height, volatile: [...vol] });
   }
+  return sent;
 }
 
 /** Mirrors new watches from the realm, and drops ones that were unwatched. */
