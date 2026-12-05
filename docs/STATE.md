@@ -3,7 +3,7 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 
 **Thesis:** When a transaction changes any Gno.land realm page, Belfry sends you the lines that changed — and the realm doesn't have to do a thing.
 **Milestone:** M3 · UI pass (checkpoint 2026-12-14 17:33 UTC); M2 done 2026-12-05 · **Deadline:** 2026-12-18 01:00 UTC (internal target 2026-12-17 01:00 UTC)
-**Next action:** M3: `ui-audit.mjs` on production (timing from a clean network) and `/benchmark judge` on the first screen
+**Next action:** M3 benchmark fixes (D-015): #4 plain markdown for real realms, #5 first-screen focus, #2 demo board realm with realistic notices + gov/dao watch; then re-run `/benchmark judge`
 **Blocked on:** nothing
 
 ## Works (verified this session)
@@ -40,6 +40,7 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 | Neon Postgres `belfry-db` | free plan | `DATABASE_URL` | 2026-12-05 |
 
 ## Broken or unverified
+- Cold judges 2026-12-05: all "maybe"; first screen 2 (M3 needs 3); top shared reason: pings paused on screen (D-015)
 - ui-audit timing lines can FAIL from this machine: its network has 0.4–0.9 s round trips. The server side is fixed (E-013: cold visits no longer wait for the chain; first paint 1.74 s here). Re-measure from a clean network (PageSpeed quota resets daily) before the UI pass closes
 - Privacy and terms are drafts; no contact line by the user's choice; footer gets the source link when the repo goes public (2026-12-16)
 - Relay held at 0 instances to save Hobby quota; must run continuously from 2026-12-08 (D-006)
