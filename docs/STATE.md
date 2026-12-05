@@ -1,5 +1,5 @@
 # State
-_Last verified: 2026-12-05 07:35 UTC at the strike fix (4bcece1)_
+_Last verified: 2026-12-05 08:10 UTC at the homepage commit (3eb3715)_
 
 **Thesis:** When a transaction changes any Gno.land realm page, Belfry sends you the lines that changed — and the realm doesn't have to do a thing.
 **Milestone:** M1 · Walking skeleton (checkpoint 2026-12-10 02:19 UTC); M0 done 2026-12-05 · **Deadline:** 2026-12-18 01:00 UTC (internal target 2026-12-17 01:00 UTC)
@@ -18,6 +18,7 @@ _Last verified: 2026-12-05 07:35 UTC at the strike fix (4bcece1)_
 | Landing in production on live onyx: server-rendered realm page with learned mask, history trace, live strike on a real Post ~2 s after confirmation | E-007; ui-audit on https://belfry-sandy.vercel.app (no FAIL) | E-007 |
 | Design direction locked: live prototype reads onyx and picked up a real Post (block 1632159) | prototype v2 in internal/design/proto, screenshots at 375/1440 | D-007 |
 | Signature component: the ping slip shows the relay's real last delivery (received 06:13:50 UTC, 4.9 s after block 1,636,626, 1 chat), server-rendered; no chat ids in the HTML; a live strike goes sending → received in ~3 s | production HTML + /api/delivery; live Post at 1637823; 320–1920 no overflow; ui-audit no FAIL | E-010, E-011, D-009 |
+| Site basics and full homepage: mark and icons, OG image with the real slip, robots, sitemap, manifest, CSP and headers (Adena works under it), 404 and error pages, homepage sections with live values, /watches with Unwatch read back, draft privacy and terms | production checks; Unwatch #2 at 1638376; ui-audit no FAIL; 320–1920 no overflow | E-012, D-010 |
 | Watch and Link from the deployed site with Adena: realm read back before success; decline handled | demo wallet, watch 3 in the realm Render | E-009 |
 | `belfry` realm v0: Watch/Unwatch/Link, Render directory, `WatchesAfter` for the relay; 6 tests incl. failure paths | `npm run gno:test`; Watch tx read back on onyx | E-004 |
 
@@ -33,7 +34,8 @@ _Last verified: 2026-12-05 07:35 UTC at the strike fix (4bcece1)_
 ## Broken or unverified
 - Realm Render says "1 pages" (plural); fix in realm v1 (realms are immutable)
 - Indirect-change sweep pings nobody yet: v1 learns volatile tokens and logs indirect changes only (M2, D-002)
-- ui-audit WARNs: slip visible at ~2.3–2.7 s unthrottled; one run showed desktop CLS 0.051 (UI pass)
+- ui-audit WARNs: slip visible at ~2.5–3.0 s unthrottled; intermittent desktop CLS 0.05–0.07 that a measured load didn't reproduce (UI pass)
+- Privacy and terms are drafts with no contact line; footer gets the source link when the repo goes public (2026-12-16)
 - Relay held at 0 instances to save Hobby quota; must run continuously from 2026-12-08 (D-006)
 - A chat linked from the site (not gnokey) receiving a ping: not yet verified; needs a Telegram client
 - Desktop 1280×800 and 1366×768: the trace now starts ~40 px below the fold (watch panel added)
