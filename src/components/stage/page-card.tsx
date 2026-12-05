@@ -92,7 +92,7 @@ export function PageCard({
         </span>
         <span className={status.kind === "live" ? s.fresh : s.stale}>{status.text}</span>
       </div>
-      <div className={s.md} ref={body} tabIndex={0} aria-label="Page content">
+      <div key={page} className={`${s.md} ${s.swap}`} ref={body} tabIndex={0} aria-label="Page content">
         {render === null ? (
           <div className={s.empty}>Reading the page from onyx…</div>
         ) : lines.length === 0 ? (

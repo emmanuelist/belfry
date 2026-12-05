@@ -24,6 +24,8 @@
  * The glass panes sit darker than night over the scene, so these are the floor.
  */
 @theme {
+  /* Motion: one strong ease-out for everything that rings, arrives or rolls (fast start, long settle). */
+  --ease-ring: cubic-bezier(0.16, 1, 0.3, 1);
   /* Type: rem floors and ceilings, fluid between a 375 px phone and a 1440 px desktop. */
   --text-display: clamp(1.875rem, 1.4rem + 2.3vw, 3rem);
   --text-display--line-height: 1.05;
@@ -118,14 +120,17 @@
     text-underline-offset: 3px;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
+}
+
+/* Reduced motion: everything settles at once by default. Outside @layer on purpose: a layered
+   !important would beat the component rules that keep a gentle fade (stage.module.css). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

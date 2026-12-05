@@ -15,7 +15,7 @@
   inset: 0 0 auto 0;
   z-index: -3;
   transform-origin: 50% 30%;
-  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), filter 0.9s;
+  transition: transform 0.9s var(--ease-ring), filter 0.9s;
 }
 .scene img {
   display: block;
@@ -87,7 +87,7 @@
   color: var(--color-text-muted);
   cursor: pointer;
 }
-.sound:hover { color: var(--color-text); }
+@media (hover: hover) and (pointer: fine) { .sound:hover { color: var(--color-text); } }
 .sound[aria-pressed="false"] { color: var(--color-text-faint); }
 .pill {
   display: flex;
@@ -221,9 +221,9 @@
   color: var(--color-on-bronze);
   font: 700 1rem var(--font-sans);
   cursor: pointer;
-  transition: background 0.15s, transform 0.15s;
+  transition: background 0.15s, transform 160ms var(--ease-ring);
 }
-.button:hover { background: var(--color-lit); }
+@media (hover: hover) and (pointer: fine) { .button:hover { background: var(--color-lit); } }
 .button:active { transform: scale(0.98); }
 .button:disabled { cursor: progress; background: var(--color-text-faint); }
 .fine {
@@ -249,7 +249,7 @@
   text-underline-offset: 3px;
   cursor: pointer;
 }
-.back:hover { color: var(--color-lit); }
+@media (hover: hover) and (pointer: fine) { .back:hover { color: var(--color-lit); } }
 
 /* ---------- watch: section, Adena, the realm's receipt, the Telegram link ---------- */
 .watch {
@@ -313,9 +313,9 @@
   text-align: center;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, transform 0.15s;
+  transition: background 0.15s, color 0.15s, transform 160ms var(--ease-ring);
 }
-.watchButton:hover { background: var(--color-bronze); color: var(--color-on-bronze); }
+@media (hover: hover) and (pointer: fine) { .watchButton:hover { background: var(--color-bronze); color: var(--color-on-bronze); } }
 .watchButton:active { transform: scale(0.98); }
 .watchButton:disabled { cursor: progress; color: var(--color-text-faint); background: none; }
 /* side by side only when the picker keeps room for a whole option */
@@ -456,7 +456,7 @@
 .bullet { display: inline-block; width: 2ch; color: var(--color-text-faint); }
 .rang .bullet { color: inherit; }
 .mdRule { border: 0; border-top: 1px solid var(--color-divider); margin: 0.5rem 0; }
-.slam { animation: slam 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+.slam { animation: slam 0.9s var(--ease-ring); }
 @keyframes slam {
   0% { transform: translateX(-14px) scale(1.03); background: oklch(0.879 0.117 80.6 / 0.55); color: var(--color-text); }
 }
@@ -564,16 +564,22 @@
 .stSend { color: var(--color-ink-bronze); }
 .stUnsent { color: var(--color-ink-rust); }
 .stSpec { color: var(--ink-soft); }
-.stamp { animation: stamp 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.stamp { animation: stamp 0.35s var(--ease-ring); }
 @keyframes stamp { 0% { transform: scale(1.6); opacity: 0; } }
-.arrive { animation: arrive 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
-.arrive .slipAdd { animation: plus 1.2s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.arrive { animation: arrive 0.7s var(--ease-ring); }
+.arrive .slipAdd { animation: plus 1.2s 0.2s var(--ease-ring) both; }
 @keyframes arrive { 0% { transform: translateY(14px) rotate(-2deg) scale(0.96); opacity: 0; } }
 @keyframes plus { 0% { background: oklch(0.751 0.132 73.4 / 0.55); } }
 @media (prefers-reduced-motion: reduce) {
   .slip { rotate: 0deg; }
-  .arrive, .arrive .slipAdd, .stamp, .sending::after { animation: none; }
+  .sending::after { animation: none; }
+  /* fewer and gentler, not none: what changed still lights up and the slip still fades in; nothing moves */
+  .slam { animation: slamFade 600ms ease-out !important; }
+  .arrive { animation: swap 250ms ease-out !important; }
+  .arrive .slipAdd { animation: plus 1.2s 0.2s ease-out both !important; }
+  .stamp { animation: swap 200ms ease-out !important; }
 }
+@keyframes slamFade { 0% { background: oklch(0.879 0.117 80.6 / 0.55); color: var(--color-text); } }
 
 /* ---------- the trace ---------- */
 .trace {
@@ -628,7 +634,7 @@
   font: 500 var(--text-small) var(--font-sans);
   cursor: pointer;
 }
-.replay:hover:not(:disabled) { border-color: var(--color-bronze); color: var(--color-text); }
+@media (hover: hover) and (pointer: fine) { .replay:hover:not(:disabled) { border-color: var(--color-bronze); color: var(--color-text); } }
 .replay:disabled { cursor: default; border-style: dashed; color: var(--color-text-faint); }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
 .chipsLabel { font: 500 var(--text-label) var(--font-mono); color: var(--color-text-faint); text-transform: uppercase; letter-spacing: 0.06em; }
@@ -642,8 +648,16 @@
   font: 500 var(--text-small) var(--font-mono);
   cursor: pointer;
 }
-.chip:hover:not(:disabled) { border-color: var(--color-bronze); color: var(--color-text); }
+@media (hover: hover) and (pointer: fine) { .chip:hover:not(:disabled) { border-color: var(--color-bronze); color: var(--color-text); } }
 .chip:disabled { cursor: progress; opacity: 0.6; }
+
+/* press feedback on every secondary control: a small, quick give */
+.chip, .replay, .sound, .back { transition: transform 160ms var(--ease-ring), border-color 0.15s, color 0.15s; }
+.chip:active:not(:disabled), .replay:active:not(:disabled), .sound:active, .back:active { transform: scale(0.97); }
+
+/* a previewed page's text arrives instead of swapping in place */
+.swap { animation: swap 200ms var(--ease-ring); }
+@keyframes swap { 0% { opacity: 0; } }
 
 /* ---------- odometer ---------- */
 .srOnly {
@@ -656,7 +670,7 @@
 }
 .odo { display: inline-flex; font-variant-numeric: tabular-nums; color: var(--color-text); }
 .odoD { display: inline-block; height: 1.2em; overflow: hidden; line-height: 1.2em; }
-.odoD > span { display: block; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.odoD > span { display: block; transition: transform 0.7s var(--ease-ring); }
 
 /* ---------- 26rem+: large phones ---------- */
 @media (min-width: 26rem) {
