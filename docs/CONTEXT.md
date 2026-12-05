@@ -17,7 +17,7 @@ session has to re-derive it or trust training data. Read before touching an inte
 | Render a page | `abci_query?path="vm/qrender"&data=0x<hex("gno.land/r/x:path")>` → base64 markdown in `result.response.ResponseBase.Data` | Error `/vm.InvalidPkgPathError` for unknown or still-inert packages; a realm without Render returns empty Data | 2026-12-04 |
 | Package status | `vm/qpkgmeta_json` with data = package path → `{"path","status":"live","creator","height","max_deposit"}` | Lets us tell "pending approval" from "live" | 2026-12-04 |
 | Package files | `vm/qfile` with the package path → newline-separated file list | | 2026-12-04 |
-| Call a function read-only | `vm/qeval` with data `gno.land/r/sys/users.ResolveName("belfry")` | Returns Gno-formatted values | 2026-12-04 |
+| Call a function read-only | `vm/qeval` with data `gno.land/r/sys/users.ResolveName("belfry")` | Returns Go-quoted typed values: `("…" string)`, `(true bool)`, `(1 int)`; strings escape `\t`/`\n` (parsed by `parseGnoValue` in relay/src/core/ping.ts) | 2026-12-05 |
 | Chain height | `GET /status` → `result.sync_info.latest_block_height` | Onyx blocks ~3–4 s apart in the samples | 2026-12-04 |
 | Tx by hash | `GET /tx?hash=0x<hex of the base64 hash>` | Used for evidence captures | 2026-12-04 |
 | Indexer | GraphQL `getTransactions(where:{ block_height:{gt:N}, messages:{ value:{ MsgCall:{ pkg_path:{ eq:"…" } } } } }, limit)` with fragment `... on MsgCall { caller func pkg_path args }`; also `getBlocks`, `latestBlockHeight`, and GraphQL **subscriptions** `getTransactions` / `getBlocks` | Filters direct MsgCalls only; MsgRun and cross-realm effects need a sweep | 2026-12-04 |
@@ -52,6 +52,12 @@ session has to re-derive it or trust training data. Read before touching an inte
 - **zsh `path` variable**: `for path in …` in a shell loop overwrites `PATH`. Use another name.
 - **`.env*` in .gitignore also hides `.env.example`**; the negation `!.env.example` is required.
 - **Mainnet GNOT transfers** were locked at genesis (§126). `params/bank:p:restricted_denoms` returns `[]` on 2026-12-04 (a missing key returns `null`), so they appear unlocked; date of unlock unknown.
+- **The indexer trails the chain by a few blocks.** A page re-read at the chain head can already show a call the indexer hasn't listed yet. The sweep once logged a real Post as an "indirect change" and saved it into the snapshot, so the tick found nothing to diff and no ping went out (2026-12-05). Only treat a change as indirect once `latestBlockHeight` ≥ the rendered height.
+- **Postgres jsonb rejects `\u0000`** in strings (`unsupported Unicode escape sequence`). The mask key separator is `\u001f`.
+- **React fetch memoization:** identical GETs within one server render return the same response, so two "separate" renders to learn the mask were one read. Vary a header (`x-belfry-read`) per read.
+- **Only one Telegram `getUpdates` consumer per bot.** Stop the local relay before scaling the daemon up. A restarted local relay can also fail on `:8080` EADDRINUSE while the old one finishes its 25 s long-poll.
+- **Daemon image (`node:26-slim`) has no `/etc/ssl/certs`**: OpenSSL logs a warning at start; Node's bundled CAs still serve HTTPS (Telegram, onyx, Neon all reached, E-008).
+- **`vercel logs daemon` is not a source**: use `vercel logs runtime --query 'source:daemon' --since 10m`.
 - **ESLint 10 with eslint-config-next 16.5 plugins** declaring peer ≤9: `npm ls` shows "invalid" but lint runs clean.
 
 ## Environment
