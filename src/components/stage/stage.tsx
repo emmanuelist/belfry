@@ -299,11 +299,13 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
         setSlamKey((k) => k + 1);
         fireSpark();
       }, 350);
+      // The slip shows "sending" first and only then asks the relay's log, so a fast delivery
+      // can't land before the strike's own "sending" and be overwritten by it.
       later(() => {
         setView(next);
         setArriveKey((k) => k + 1);
+        if (!replay && next && next.kind === "sending") void settle(next);
       }, reduce.current ? 0 : 700);
-      if (!replay && next && next.kind === "sending") void settle(next);
     },
     [fireSpark, reduce, ring, settle, toll],
   );
