@@ -38,7 +38,7 @@ Token-level masking is already in the shared core with a unit test (`relay/src/c
 - [x] Masking beside a height, live (E-016): Ring at block 1,641,898 pinged with the count line only; height-only blocks logged no change
 - [x] The sweep pings indirect changes (E-017, b2b2a78): range cited, plus its one transaction when there is one; numbers learned only across tx-free ranges; 5 new tests. A `bellrope` Pull pinged belltower's watcher 39 s after the block
 - [x] Feed items (E-018, 211ca0e): a whole-page watch on a realm with `FeedSince` gets "+ item #1: Market day — …"; section watches and realms without a feed keep page lines
-- [ ] Reversal beat, live: Unwatch from /watches → the next change sends nothing (done, E-019; relay checks `WatchExists` before each ping, 6bc30e6). Still to capture: `/start` with a wrong or reused code refused by the bot (relay tests cover it; needs a message from a Telegram client)
+- [x] Reversal beat, live: Unwatch from /watches → the next change reached the other watch only (E-019); a used link code is refused by the bot (E-020)
 
 ### Ops (retention prize, starts after judging)
 - [ ] type:ops — first 50 non-team subscribers on mainnet: who (Gno builders whose realms Belfry watches, GovDAO watchers), when (from 2026-12-21). Owner: user + Claude. Decide in M4 whether to pursue (user's call)

@@ -3,7 +3,7 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 
 **Thesis:** When a transaction changes any Gno.land realm page, Belfry sends you the lines that changed — and the realm doesn't have to do a thing.
 **Milestone:** M2 · Core claim (checkpoint 2026-12-13 09:46 UTC); M1 done 2026-12-05 · **Deadline:** 2026-12-18 01:00 UTC (internal target 2026-12-17 01:00 UTC)
-**Next action:** last M2 capture: the bot refusing a reused link code (the user sends it from their phone), then M2 review with the user
+**Next action:** the user reviews M2 (all five items have evidence: E-015 to E-020) and confirms it closed. Then M3, the UI pass (checkpoint 2026-12-14 17:33 UTC)
 **Blocked on:** nothing
 
 ## Works (verified this session)
@@ -21,6 +21,7 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 | Site basics and full homepage: mark and icons, OG image with the real slip, robots, sitemap, manifest, CSP and headers (Adena works under it), 404 and error pages, homepage sections with live values, /watches with Unwatch read back, draft privacy and terms | production checks; Unwatch #2 at 1638376; ui-audit no FAIL; 320–1920 no overflow | E-012, D-010 |
 | Watch and Link from the deployed site with Adena: realm read back before success; decline handled | demo wallet, watch 3 in the realm Render | E-009 |
 | A chat linked from the site receives a ping: Link via Adena, `/start <address>_<code>`, then a Post at block 1,641,247 arrived for watch #3 in ~5.5 s | user's Telegram Web, capture cropped to the bot chat | E-014 |
+| The bot refuses a used link code; M2 pings seen in Telegram | user's phone capture | E-020 |
 | Feed items: a bellfeed Post pinged as "+ item #1: Market day — …" | Neon message text | E-018 |
 | Unwatch from the site stops pings: next Post reached watch 2 only | Neon deliveries; /watches capture | E-019 |
 | The sweep pings a change made through another realm: bellrope Pull → belltower ping citing that tx, 39 s after the block | message text from Neon | E-017 |

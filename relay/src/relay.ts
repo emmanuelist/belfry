@@ -352,6 +352,9 @@ export async function handleUpdate(d: Deps, u: Update): Promise<string | null> {
   }
   const stored = parseGnoValue(await d.chain.qeval(BELFRY_REALM, `LinkedHash(${JSON.stringify(payload.address)})`));
   const hash = sha256hex(payload.code);
+  if (!stored) {
+    return reply(`This address has no link code on chain. Watch a page at ${d.siteUrl}, press "Link Telegram", and use the link it gives you.`);
+  }
   if (stored !== hash) {
     return reply("That link doesn't match the code this address committed on chain. Press \"Link Telegram\" on the site again and use the new link.");
   }

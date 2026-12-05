@@ -380,7 +380,7 @@ test("linking: the right code binds once; a wrong or reused code is refused; /st
 
 test("linking: an address with no committed code is refused; groups and junk get help or nothing", async () => {
   const w = world();
-  assert.match((await handleUpdate(w.deps, upd(`/start ${OWNER}_${code}`)))!, /doesn't match/);
+  assert.match((await handleUpdate(w.deps, upd(`/start ${OWNER}_${code}`)))!, /has no link code on chain/);
   assert.equal(await handleUpdate(w.deps, upd(`/start ${OWNER}_${code}`, "group")), null);
   assert.match((await handleUpdate(w.deps, upd("hello")))!, /To link this chat/);
 });
