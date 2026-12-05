@@ -4,7 +4,7 @@
 
 [![ci](https://github.com/emmanuelist/belfry/actions/workflows/ci.yml/badge.svg)](https://github.com/emmanuelist/belfry/actions/workflows/ci.yml)
 
-**[Live app](https://belfry-sandy.vercel.app)** · **[Demo video](VIDEO_URL)** · **[Telegram bot](https://t.me/belfry_bell_bot)** · **[The Belfry realm on onyx-1](https://onyx.testnets.gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belfry/v1)** · [How it works](#how-it-works) · [Run it](#run-it)
+**[Live app](https://belfry-sandy.vercel.app)** · **[Demo video](https://youtu.be/U7QWm25nsSs)** · **[Telegram bot](https://t.me/belfry_bell_bot)** · **[The Belfry realm on onyx-1](https://onyx.testnets.gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belfry/v1)** · [How it works](#how-it-works) · [Run it](#run-it)
 
 Every Gno realm already publishes a human-readable page through `Render()`, but nothing tells you when one changes. Diffing those pages naively doesn't work: most of them print the block height or other counters, so they change on every block. Belfry learns which values move by themselves, masks them, and pings you on Telegram only when a line really changes, with the added and removed lines, the block and the transaction. The watched realm imports nothing and emits nothing; Belfry reads the same page gnoweb shows anyone.
 
