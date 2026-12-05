@@ -17,7 +17,7 @@ Deadline source: https://dorahacks.io/hackathon/gnome-tavern/detail (captured in
 - [x] D-001 build choice recorded, riskiest dependency spiked — E-001, E-002, E-003
 - [x] Repo rigged: rules, docs, clock, CI, starter app passing its first-screen audit — commit "chore: foundation"
 - [x] `gno/r/belfry` v0 (Watch / Unwatch / Link / Render / WatchesAfter) with tests, live on onyx — E-004
-- [ ] GitHub repo + Vercel production deploy of the web app — done when the production URL serves the thesis h1 and CI is green (needs the user's OK on repo visibility)
+- [x] GitHub repo (private until 2026-12-16, D-005) + Vercel production deploy — E-005
 - [ ] Relay host and store decided with a spike — done when a hello-world worker runs on the chosen host and writes/reads the chosen store (DECISIONS entry)
 - [ ] Design direction locked — done when three concepts from the product's world are screenshotted beside references in `internal/design/bar/` and one is chosen (DECISIONS entry)
 

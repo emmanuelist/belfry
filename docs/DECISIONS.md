@@ -20,3 +20,7 @@ Append-only. To change a decision, add a new entry that supersedes it.
 
 ## D-004 · Sprint foundation profile · 2026-12-04 · accepted
 **Decision:** Solo build: work items as a checklist in docs/PLAN.md, small commits to main that pass the gate. No GitHub labels, milestones or templates.
+
+## D-005 · Repo private until 2026-12-16; hosting on the user's Vercel account, free tiers only · 2026-12-05 · accepted
+**Decision:** GitHub repo `emmanuelist/belfry`, private while building, made public on 2026-12-16 before submitting (the rules require a public repo). Web app, relay and store on the user's Vercel account (team `emmanuel-pauls-projects`), free tiers only; ask before anything that can cost money.
+**Evidence:** the user's answers, 2026-12-05.

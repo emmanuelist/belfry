@@ -15,6 +15,7 @@ against live state before anything is published.
 | E-003 | 2026-12-04 | Render noise on busy realms is real but bounded: of the 25 most-called onyx realms, 19 never changed without a tx, 1 changed with a matching tx, 5 changed every sample with zero txs (they print the current height or time-derived values) | 7 samples over blocks 1626345→1626439 cross-checked against indexer txs; raw output in internal/research/raw/spike-render-noise-onyx-2026-12-04.md | foundation |
 
 | E-004 | 2026-12-04 | `belfry` realm v0 live on onyx: a Watch tx from a second address is stored, listed by the realm's Render and returned by `WatchesAfter` for the relay; 6 realm tests (incl. failure paths) pass | addpkg tx `DhBfufU2PUZF3WsGAgQAzoRrSXfuNvQFghUtz1FnE6c=` (h1630189, live ~35 s later) · Watch tx `A1ikulXF1nbQrgXyjyaTtIlBhDDQsw+EbjlPhBruKRE=` (h1630203) · `docs/evidence/E-004-*.json`, `E-004-belfry-render.md` · `npm run gno:test` | realm v0 commit |
+| E-005 | 2026-12-05 | Web app in production on Vercel: the public URL serves the thesis in server-rendered HTML; CI green (web gate + gno tests) | https://belfry-sandy.vercel.app (HTTP 200, thesis in HTML) · CI run 47452123079 | realm v0 commit |
 
 ### E-002 relay log
 ~~~text

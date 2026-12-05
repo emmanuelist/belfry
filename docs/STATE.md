@@ -3,8 +3,8 @@ _Last verified: 2026-12-04 23:50 UTC at foundation commit_
 
 **Thesis:** When a transaction changes any Gno.land realm page, Belfry sends you the lines that changed — and the realm doesn't have to do a thing.
 **Milestone:** M0 · Rigged (checkpoint 2026-12-06 02:59 UTC) · **Deadline:** 2026-12-18 01:00 UTC (internal target 2026-12-17 01:00 UTC)
-**Next action:** GitHub repo + Vercel production deploy (PLAN M0 item 4, needs the user's OK), then relay host/store spike and design direction
-**Blocked on:** GitHub repo visibility and Vercel project need the user's OK (M0 item 4)
+**Next action:** relay host + store spike (PLAN M0 item 5), then design direction (M0 item 6)
+**Blocked on:** nothing
 
 ## Works (verified this session)
 | Capability | Verified by | Evidence |
@@ -20,7 +20,7 @@ _Last verified: 2026-12-04 23:50 UTC at foundation commit_
 |---|---|---|---|
 | Spike realm (throwaway) | onyx-1 | gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/bellspike | 2026-12-04 |
 | Belfry realm v0 | onyx-1 | gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belfry | 2026-12-04 |
-| Web app | — | not deployed | — |
+| Web app (starter first screen) | Vercel production | https://belfry-sandy.vercel.app | 2026-12-05 |
 
 ## Broken or unverified
 - Realm Render says "1 pages" (plural); fix in realm v1 (realms are immutable)
@@ -32,5 +32,4 @@ _Last verified: 2026-12-04 23:50 UTC at foundation commit_
 - C-1 the thesis — needs masking + sweep built and proven (see EVIDENCE)
 
 ## Open questions
-- GitHub repo visibility (private until judging?) and Vercel project creation — the user
 - Pursue the mainnet retention prize after judging? — the user, decide by M4
