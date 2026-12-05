@@ -2,8 +2,8 @@
 _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 
 **Thesis:** When a transaction changes any Gno.land realm page, Belfry sends you the lines that changed — and the realm doesn't have to do a thing.
-**Milestone:** M1 · Walking skeleton (checkpoint 2026-12-10 02:19 UTC); M0 done 2026-12-05 · **Deadline:** 2026-12-18 01:00 UTC (internal target 2026-12-17 01:00 UTC)
-**Next action:** the user confirms M1 closed (every M1 exit criterion now has evidence: E-008, E-009, E-010, E-014). Then M2: token-level masking beside a block height, the indirect-change sweep, `p/feed`, the reversal beat
+**Milestone:** M2 · Core claim (checkpoint 2026-12-13 09:46 UTC); M1 done 2026-12-05 · **Deadline:** 2026-12-18 01:00 UTC (internal target 2026-12-17 01:00 UTC)
+**Next action:** M2, first item: token-level masking, so a value changing beside a block height is still reported
 **Blocked on:** nothing
 
 ## Works (verified this session)

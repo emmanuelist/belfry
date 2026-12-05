@@ -6,7 +6,7 @@ Deadline source: https://dorahacks.io/hackathon/gnome-tavern/detail (captured in
 | # | Milestone | When | Exit criteria (a stranger could check these) | Due | Status |
 |---|---|---|---|---|---|
 | M0 | Rigged | 10% | D-001 recorded; riskiest dependency spiked with evidence; hello-world realm live on onyx and web app deployed to production; design direction locked before any UI code (references in `internal/design/bar/`, three concepts, chosen by screenshot) | 2026-12-06 02:59 UTC | done 2026-12-05 |
-| M1 | Walking skeleton | 40% | From the deployed web app, a wallet subscribes to a render path on onyx; the deployed relay sees a change to that page and a Telegram ping arrives; the signature component renders a real ping, chosen from three variants | 2026-12-10 02:19 UTC | in progress |
+| M1 | Walking skeleton | 40% | From the deployed web app, a wallet subscribes to a render path on onyx; the deployed relay sees a change to that page and a Telegram ping arrives; the signature component renders a real ping, chosen from three variants | 2026-12-10 02:19 UTC | done 2026-12-05 (user confirmed) |
 | M2 | Core claim | 65% | Thesis end to end with real data: token-level masking (a value changing beside a block height is still reported), indirect changes caught by the sweep, feed package imported by a realm, reversal beat (unsubscribe → no ping; an unlinked Telegram chat is refused) | 2026-12-13 09:46 UTC | |
 | M3 | UI pass | 75% | `impeccable critique` and `polish` findings fixed; motion pass done; `ui-audit.mjs` shows no FAIL lines on the deployed app; first screen scores 3 against the best reference | 2026-12-14 17:33 UTC | |
 | M4 | Proof surface | freeze | README proof section; every claim has a verified row in the claims table; demo video recorded on the finished UI; benchmark run | 2026-12-16 01:00 UTC | |
@@ -33,7 +33,12 @@ Deadline source: https://dorahacks.io/hackathon/gnome-tavern/detail (captured in
 - [x] Signature component (E-010, D-009, 8b7c810): the delivered ping (realm page, block, tx, caller, changed lines) rendered from a real delivery in Neon, three variants, the strongest kept
 
 ### M2 · Core claim
-- placeholder
+Token-level masking is already in the shared core with a unit test (`relay/src/core/diff.ts`, "a number beside a volatile one still rings"). M2 proves it, and the rest of the claim, on live onyx.
+- [ ] Demo realms v2 on onyx, deployed once: `belltower` prints a counter on the same line as the block height and a value it reads from `bellrope` (so a call to `bellrope` changes `belltower`'s page with no call to `belltower`); `gno/p/feed`, and `bellfeed` importing it. Tests for each, failure paths included. Done when all three pages render through `vm/qrender` on onyx and `npm run gno:test` is green
+- [ ] Masking beside a height, live: a call that moves `belltower`'s counter pings with that line, while blocks that only move the height ping nothing. Done when the relay's log and one Telegram message show both, with block and tx
+- [ ] The sweep rings: the relay re-reads watched pages on a fixed block interval; a masked change with no direct call to the page's realm sends a ping saying it was found by re-reading, citing the block range and, when the indexer shows exactly one transaction in that range, its hash. Retries and the cursor as in v1; tests for no change, a noise-only change, an indirect change, RPC errors and indexer gaps. Done when a call to `bellrope` yields a `belltower` ping from the deployed daemon
+- [ ] Feed items: when a watched realm exposes `p/feed`, the relay diffs its items (id, title, body) instead of page lines, and the ping names the item. Done when a new `bellfeed` item arrives as a one-item ping
+- [ ] Reversal beat, live: Unwatch from /watches → the next change to that page sends nothing (relay log shows the skip); `/start` with a wrong or reused code is refused by the bot. Done with captures of both
 
 ### Ops (retention prize, starts after judging)
 - [ ] type:ops — first 50 non-team subscribers on mainnet: who (Gno builders whose realms Belfry watches, GovDAO watchers), when (from 2026-12-21). Owner: user + Claude. Decide in M4 whether to pursue (user's call)
