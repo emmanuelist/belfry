@@ -35,7 +35,7 @@ _Last verified: 2026-12-05 10:20 UTC at the cache fix (07019cf)_
 - Realm Render says "1 pages" (plural); fix in realm v1 (realms are immutable)
 - Indirect-change sweep pings nobody yet: v1 learns volatile tokens and logs indirect changes only (M2, D-002)
 - ui-audit timing lines can FAIL from this machine: its network has 0.4–0.9 s round trips. The server side is fixed (E-013: cold visits no longer wait for the chain; first paint 1.74 s here). Re-measure from a clean network (PageSpeed quota resets daily) before the UI pass closes
-- Privacy and terms are drafts with no contact line; footer gets the source link when the repo goes public (2026-12-16)
+- Privacy and terms are drafts; no contact line by the user's choice; footer gets the source link when the repo goes public (2026-12-16)
 - Relay held at 0 instances to save Hobby quota; must run continuously from 2026-12-08 (D-006)
 - A chat linked from the site (not gnokey) receiving a ping: not yet verified; needs a Telegram client
 - Desktop 1280×800 and 1366×768: the trace now starts ~40 px below the fold (watch panel added)

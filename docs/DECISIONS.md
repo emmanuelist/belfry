@@ -65,3 +65,7 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Consequences:** New UI picks a role, not a swatch. The no-wallet note was shortened to one line, which removed the desktop layout shift (CLS 0.066 → 0.002).
 **Evidence:** `docs/evidence/D-011-colour-1440.png`, `D-011-colour-below-1440.png`; commit 76dd8df.
 
+## D-012 · No contact line on privacy and terms · 2026-12-05 · accepted
+**Decision:** The user chose not to publish a contact line. Supersedes the D-010 consequence "a contact line is still missing".
+**Consequences:** Nothing personal goes on the site. The pages stay drafts.
+
