@@ -43,7 +43,7 @@ Token-level masking is already in the shared core with a unit test (`relay/src/c
 ### M3 · UI pass
 - [ ] Critique: `impeccable critique` on the home page, /watches, privacy, terms, 404, at 375 and 1440; findings ranked and fixed. Done when a second critique has no high findings. Critique 1 (26/36) done; fixed so far: F30, F1, F2 labels, F3, F4, F5, F6 (proof strip), F7, F8, F9, F10, F11, F13, F15, F16, F27 (d751800…c7e32c7). F6's two columns at 768 done (bf41e5b). Critique 2 (26/36, 3 P1) saved in .impeccable/critique/; user chose P1+P2; all fixed in 6ff0c39 and 5fd083f. Open: P3s (h1 lines through layout, bell sound default), Telegram link status on /watches; realistic notices in future demo posts (F2)
 - [ ] Show M2 on the site: the slip and the home page's "How it rings" render an indirect ping (found by re-reading, range, its tx) and a feed-item ping from real Neon rows, without new claims beyond C-1's limits
-- [ ] Motion pass (emil): strike, stamp, slip arrival, rolling digits reviewed; every animation honours `prefers-reduced-motion`
+- [x] Motion pass (emil): strike, stamp, slip arrival, rolling digits reviewed; every animation honours `prefers-reduced-motion` — 5c31cc0: reduced motion keeps colour/opacity fades, no movement (checked with emulation); hover gated to fine pointers; press feedback; one easing token
 - [ ] Polish: `impeccable polish`; type, spacing and colour against DESIGN-RULES; 320–1920 with no overflow; states (loading, empty, error, no wallet, relay down)
 - [ ] Measured: `ui-audit.mjs` on production with no FAIL lines, from a clean network (PageSpeed) per STATE's timing note; first screen scores 3 against the best reference with logos masked (`/benchmark judge`)
 
