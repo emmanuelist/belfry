@@ -1,0 +1,10 @@
+watch 2 · sent · sent 2026-12-05T11:58:47.412Z
+---
+/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/bellspike · Notices changed
+block 1,642,204 · tx ypnF/8E948veUaLgM1JPH2CxvuQbNaROqSEywg444OI=
+Post() by g1qm9x5kr0w7ujckwxhyfhs46wlwrna09sux0tra
+
++ - #12 Reversal check: watch 3 was removed, so only watch 2 rings (by g1qm9x5kr0…)
+
+https://onyx.testnets.gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/bellspike
+---

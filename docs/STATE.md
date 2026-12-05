@@ -3,7 +3,7 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 
 **Thesis:** When a transaction changes any Gno.land realm page, Belfry sends you the lines that changed — and the realm doesn't have to do a thing.
 **Milestone:** M2 · Core claim (checkpoint 2026-12-13 09:46 UTC); M1 done 2026-12-05 · **Deadline:** 2026-12-18 01:00 UTC (internal target 2026-12-17 01:00 UTC)
-**Next action:** M2 item 4: feed items (a new `bellfeed` item arrives as a one-item ping naming it)
+**Next action:** last M2 capture: the bot refusing a reused link code (the user sends it from their phone), then M2 review with the user
 **Blocked on:** nothing
 
 ## Works (verified this session)
@@ -21,6 +21,8 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 | Site basics and full homepage: mark and icons, OG image with the real slip, robots, sitemap, manifest, CSP and headers (Adena works under it), 404 and error pages, homepage sections with live values, /watches with Unwatch read back, draft privacy and terms | production checks; Unwatch #2 at 1638376; ui-audit no FAIL; 320–1920 no overflow | E-012, D-010 |
 | Watch and Link from the deployed site with Adena: realm read back before success; decline handled | demo wallet, watch 3 in the realm Render | E-009 |
 | A chat linked from the site receives a ping: Link via Adena, `/start <address>_<code>`, then a Post at block 1,641,247 arrived for watch #3 in ~5.5 s | user's Telegram Web, capture cropped to the bot chat | E-014 |
+| Feed items: a bellfeed Post pinged as "+ item #1: Market day — …" | Neon message text | E-018 |
+| Unwatch from the site stops pings: next Post reached watch 2 only | Neon deliveries; /watches capture | E-019 |
 | The sweep pings a change made through another realm: bellrope Pull → belltower ping citing that tx, 39 s after the block | message text from Neon | E-017 |
 | A value beside a moving height still pings: Ring on belltower delivered with the count line only, 7.2 s after the block | Neon delivery row | E-016 |
 | `belfry` realm v0 (now v1, E-016): Watch/Unwatch/Link, Render directory, `WatchesAfter` for the relay; 6 tests incl. failure paths | `npm run gno:test`; Watch tx read back on onyx | E-004 |

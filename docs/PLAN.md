@@ -37,8 +37,8 @@ Token-level masking is already in the shared core with a unit test (`relay/src/c
 - [x] Demo realms v2 on onyx (E-015): `belltower` (count beside the block height, prints `bellrope`'s reading), `bellrope`, `gno/p/feed` and `bellfeed` importing it, with tests incl. failure paths; all render through `vm/qrender`
 - [x] Masking beside a height, live (E-016): Ring at block 1,641,898 pinged with the count line only; height-only blocks logged no change
 - [x] The sweep pings indirect changes (E-017, b2b2a78): range cited, plus its one transaction when there is one; numbers learned only across tx-free ranges; 5 new tests. A `bellrope` Pull pinged belltower's watcher 39 s after the block
-- [ ] Feed items: when a watched realm exposes `p/feed`, the relay diffs its items (id, title, body) instead of page lines, and the ping names the item. Done when a new `bellfeed` item arrives as a one-item ping
-- [ ] Reversal beat, live: Unwatch from /watches → the next change to that page sends nothing (relay log shows the skip); `/start` with a wrong or reused code is refused by the bot. Done with captures of both
+- [x] Feed items (E-018, 211ca0e): a whole-page watch on a realm with `FeedSince` gets "+ item #1: Market day — …"; section watches and realms without a feed keep page lines
+- [ ] Reversal beat, live: Unwatch from /watches → the next change sends nothing (done, E-019; relay checks `WatchExists` before each ping, 6bc30e6). Still to capture: `/start` with a wrong or reused code refused by the bot (relay tests cover it; needs a message from a Telegram client)
 
 ### Ops (retention prize, starts after judging)
 - [ ] type:ops — first 50 non-team subscribers on mainnet: who (Gno builders whose realms Belfry watches, GovDAO watchers), when (from 2026-12-21). Owner: user + Claude. Decide in M4 whether to pursue (user's call)
