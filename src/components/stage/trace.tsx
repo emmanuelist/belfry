@@ -42,7 +42,7 @@ export function Trace({ liveAt, height, calls }: { liveAt: number; height: numbe
     } else groups.push({ x, calls: [c], nums: [i + 1] });
   });
 
-  // Labels that would run into the latest one shrink to their numbers, measured at the real width.
+  // Labels that would run into another shrink to their numbers, measured at the real width.
   const rope = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const box = rope.current;
@@ -55,15 +55,14 @@ export function Trace({ liveAt, height, calls }: { liveAt: number; height: numbe
         p.style.removeProperty("visibility");
       });
       if (!last) return;
-      const lr = last.getBoundingClientRect();
-      const hits = (p: HTMLElement) => {
-        const r = p.getBoundingClientRect();
-        return r.right + 8 > lr.left && r.left - 8 < lr.right;
-      };
-      for (const p of pegs.slice(0, -1)) {
-        if (!hits(p)) continue;
-        p.querySelector<HTMLElement>("[data-rest]")!.style.display = "none";
-        if (hits(p)) p.style.visibility = "hidden"; // the spike stays; only its label yields
+      // Right to left: each label yields to the nearest one still shown on its right, first by
+      // dropping its block number, then by hiding (the spike stays; only its label yields).
+      let edge = last.getBoundingClientRect().left;
+      for (const p of pegs.slice(0, -1).reverse()) {
+        const hits = () => p.getBoundingClientRect().right + 8 > edge;
+        if (hits()) p.querySelector<HTMLElement>("[data-rest]")!.style.display = "none";
+        if (hits()) p.style.visibility = "hidden";
+        else edge = p.getBoundingClientRect().left;
       }
     };
     fit();
