@@ -319,6 +319,18 @@ test("feed: a realm without FeedSince, or a failed read, falls back to page line
   }
 });
 
+test("an Unwatch on chain stops pings at once, before the mirror's removal check", async () => {
+  const w = await ready();
+  w.chain.realm.set("WatchExists(1)", "(false bool)");
+  w.chain.indexed = w.chain.height = 160;
+  w.chain.render = page(160, ["#1 a", "#2 after unwatch"]);
+  w.chain.calls = [call(159)];
+  await tick(w.deps);
+  assert.equal(w.sent.length, 0);
+  assert.equal(w.watches.get(1)!.active, false);
+  assert.equal(w.changes.length, 1, "the page change is still logged");
+});
+
 test("pending deliveries from a stopped run are retried", async () => {
   const w = await ready();
   w.deliveries.push({ id: 1, key: "k", chatId: 777, text: "hello", status: "pending", mid: null });

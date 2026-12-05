@@ -115,6 +115,24 @@ export async function newFeedItems(d: Deps, pkg: string, sinceHeight: number): P
   return all.filter((i) => i.height > sinceHeight);
 }
 
+/**
+ * The mirror learns of an Unwatch on its next removal check; the chain knows now. Asked once per
+ * watch per change, so an Unwatch stops pings at once. A failed read sends anyway: losing a ping
+ * is worse than a late one.
+ */
+async function stillWatched(d: Deps, w: Watch): Promise<boolean> {
+  try {
+    if (parseGnoValue(await d.chain.qeval(BELFRY_REALM, `WatchExists(${w.id})`)) === false) {
+      await d.db.deactivateWatch(d.sql, w.id);
+      d.log(`watch ${w.id} was removed on chain; not pinged`);
+      return false;
+    }
+  } catch (err) {
+    d.log(`WatchExists(${w.id}) failed, sending anyway: ${(err as Error).message.slice(0, 120)}`);
+  }
+  return true;
+}
+
 /** Sends one change to every chat of every watch whose section changed. Returns messages sent. */
 async function deliver(
   d: Deps,
@@ -131,6 +149,7 @@ async function deliver(
   for (const w of watches) {
     const diff = sectionDiff(prev, next, w.section, vol);
     if (!diff || !changed(diff)) continue;
+    if (!(await stillWatched(d, w))) continue;
     const body = text(w, diff);
     for (const chatId of await d.db.chatsFor(d.sql, w.owner)) {
       const claim = await d.db.claimDelivery(d.sql, { key: `${w.id}:${chatId}:${keyTail}`, watchId: w.id, chatId, changeId, text: body });
