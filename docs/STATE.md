@@ -3,7 +3,7 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 
 **Thesis:** When a transaction changes any Gno.land realm page, Belfry sends you the lines that changed — and the realm doesn't have to do a thing.
 **Milestone:** M2 · Core claim (checkpoint 2026-12-13 09:46 UTC); M1 done 2026-12-05 · **Deadline:** 2026-12-18 01:00 UTC (internal target 2026-12-17 01:00 UTC)
-**Next action:** M2, first item: token-level masking, so a value changing beside a block height is still reported
+**Next action:** M2 item 2: watch belltower, ring it, and show the count line pings while height-only blocks ping nothing
 **Blocked on:** nothing
 
 ## Works (verified this session)
@@ -27,6 +27,7 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 | What | Network or environment | Address / URL | Last checked |
 |---|---|---|---|
 | Spike realm (throwaway) | onyx-1 | gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/bellspike | 2026-12-04 |
+| Demo realms for M2: belltower, bellrope, bellfeed; package p/…/feed | onyx-1 | gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belltower (…/bellrope, …/bellfeed); gno.land/p/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/feed | 2026-12-05 |
 | Belfry realm v0 | onyx-1 | gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belfry | 2026-12-04 |
 | Web app (landing, D-007) | Vercel production | https://belfry-sandy.vercel.app | 2026-12-05 |
 | Relay v1 daemon | Vercel production, iad1 | daemon `relay` (@realmwatch_test_bot) — **scaled to 0 by override** after the E-008 run (D-006) | 2026-12-05 |

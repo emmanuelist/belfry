@@ -79,3 +79,10 @@ session has to re-derive it or trust training data. Read before touching an inte
 | GNO_RPC | Relay's chain RPC (defaults to onyx) | docs/CONTEXT.md platforms |
 | TELEGRAM_BOT_TOKEN | Bot that sends pings (not yet set in Vercel) | @BotFather (`/newbot`); the user's test bot is @realmwatch_test_bot |
 | (local only) gnokey home | Testnet keys `deployer` (g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a) and `actor` (g1qm9x5kr0w7ujckwxhyfhs46wlwrna09sux0tra) | `~/.local/gno-keys/gnome`, outside the repo; recovery phrases there too |
+
+## Gno traps found in M2 (2026-12-05)
+- A user address can deploy packages under `gno.land/p/<its address>/…` as well as realms (E-015).
+- Calling another realm's crossing function from a test: `bellrope.Pull(cross(cur), …)`, the same form as a local call.
+- `uassert.PanicsWithMessage` takes a realm argument in v1.8.1, so it can't be used from a plain `p/` test (`func TestX(t *testing.T)`); recover in a small helper instead.
+- A realm's Render may call another realm's non-crossing getter (`bellrope.Reading()`), as `r/nt/commondao` does with `users.ResolveAddress`.
+
