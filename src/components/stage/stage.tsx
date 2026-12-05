@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode, type SubmitEvent } from "react";
-import { changed, diffLines, learnVolatile, shape, type LineDiff } from "@core/diff";
+import { changed, diffLines, learnVolatile, onlyNumbersMoved } from "@core/diff";
 import { ChainError, DEMO_LIVE_AT, DEMO_PAGE, parsePagePath, type RealmCall } from "@core/onyx";
 import type { DemoState } from "@/lib/demo";
 import { Message, type Delivery } from "./message";
@@ -31,18 +31,6 @@ async function getLive(page: string, callsAfter?: number): Promise<Live> {
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new ChainError(body.error ?? `HTTP ${res.status}`, body.code ?? "unreachable");
   return body as Live;
-}
-
-/** Every added line has a removed partner of the same shape: only numbers moved. */
-function onlyNumbersMoved(d: LineDiff): boolean {
-  if (d.added.length !== d.removed.length) return false;
-  const rest = d.removed.map(shape);
-  return d.added.every((l) => {
-    const i = rest.indexOf(shape(l));
-    if (i === -1) return false;
-    rest.splice(i, 1);
-    return true;
-  });
 }
 
 /** Lines of the page that carry a call's text argument: how the first screen finds the last change. */

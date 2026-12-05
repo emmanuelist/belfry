@@ -134,3 +134,35 @@ export async function callsTo(pkg: string, after: number, net: Network = ONYX, l
 }
 
 export const gnowebUrl = (pagePath: string, net: Network = ONYX) => `${net.gnoweb}${pagePath.replace(/^gno\.land/, "")}`;
+
+/** The highest block the indexer has processed; the relay never reads calls past it. */
+export async function indexedHeight(net: Network = ONYX): Promise<number> {
+  const res = await fetchRetry(net.indexer, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ query: "{ latestBlockHeight }" }),
+  });
+  const body = (await res.json()) as { data?: { latestBlockHeight?: number } };
+  const h = Number(body.data?.latestBlockHeight);
+  if (!Number.isSafeInteger(h) || h <= 0) throw new ChainError("indexer without a height", "bad_response");
+  return h;
+}
+
+/**
+ * Evaluates a read-only expression in a realm (`vm/qeval`), e.g. `WatchesAfter(0, 200)`, and
+ * returns the raw Gno-formatted result such as `("text" string)`. Parse it with parseGnoValue.
+ */
+export async function qeval(pkg: string, expr: string, net: Network = ONYX): Promise<string> {
+  if (!PATH_RE.test(pkg) || pkg.includes(":")) throw new ChainError("bad package path", "invalid_path");
+  const url = `${net.rpc}/abci_query?path=%22vm/qeval%22&data=0x${hex(`${pkg}.${expr}`)}`;
+  const body = (await (await fetchRetry(url)).json()) as {
+    result?: { response?: { ResponseBase?: { Data?: string | null; Error?: unknown; Log?: string } } };
+  };
+  const base = body.result?.response?.ResponseBase;
+  if (!base) throw new ChainError("qeval without a response", "bad_response");
+  if (base.Error) throw new ChainError(`qeval error: ${(base.Log ?? JSON.stringify(base.Error)).slice(0, 200)}`, "bad_response");
+  return base.Data ? fromBase64(base.Data) : "";
+}
+
+/** The Belfry subscription realm on onyx (E-004). */
+export const BELFRY_REALM = "gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belfry";

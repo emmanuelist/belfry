@@ -26,7 +26,8 @@ function numbers(line: string): string[] {
   return line.match(DIGITS) ?? [];
 }
 
-const key = (lineShape: string, index: number) => `${lineShape}\u0000${index}`;
+// U+001F, not U+0000: the keys are stored in Postgres jsonb, which refuses \u0000.
+const key = (lineShape: string, index: number) => `${lineShape}\u001f${index}`;
 
 /**
  * Learns which numeric tokens move on their own. `a` and `b` must be renders of the same page with
@@ -122,3 +123,15 @@ export function diffLines(prev: string, next: string, volatile: Volatile = new S
 }
 
 export const changed = (d: LineDiff) => d.added.length > 0 || d.removed.length > 0;
+
+/** Every added line has a removed partner of the same shape: only numbers moved. */
+export function onlyNumbersMoved(d: LineDiff): boolean {
+  if (d.added.length !== d.removed.length) return false;
+  const rest = d.removed.map(shape);
+  return d.added.every((l) => {
+    const i = rest.indexOf(shape(l));
+    if (i === -1) return false;
+    rest.splice(i, 1);
+    return true;
+  });
+}

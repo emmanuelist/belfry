@@ -1,0 +1,125 @@
+// Pure pieces shared by the relay and the web app: one section of a page, the ping message a
+// watcher receives, the realm's watch list, Gno-formatted values, and the Telegram link payload.
+
+import type { LineDiff } from "./diff.ts";
+import type { RealmCall } from "./onyx.ts";
+
+/* ---------------- sections ---------------- */
+
+const HEADING = /^(#{1,6})\s+(.*?)\s*#*\s*$/;
+
+/**
+ * The lines under one heading, up to the next heading of the same or a higher level, heading
+ * included. Matching ignores case and surrounding space. Returns null when the heading is absent.
+ */
+export function sectionOf(render: string, heading: string): string | null {
+  const want = heading.trim().toLowerCase();
+  if (!want) return render;
+  const lines = render.split("\n");
+  let start = -1;
+  let level = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const m = HEADING.exec(lines[i]);
+    if (!m) continue;
+    if (start === -1) {
+      if (m[2].toLowerCase() === want) {
+        start = i;
+        level = m[1].length;
+      }
+    } else if (m[1].length <= level) return lines.slice(start, i).join("\n");
+  }
+  return start === -1 ? null : lines.slice(start).join("\n");
+}
+
+/* ---------------- the ping ---------------- */
+
+export type Ping = {
+  page: string;
+  section: string;
+  height: number;
+  calls: RealmCall[];
+  diff: LineDiff;
+  gnoweb: string;
+};
+
+const fmt = (n: number) => new Intl.NumberFormat("en-US").format(n);
+export const MAX_PING_LINES = 12;
+const MAX_LINE = 300;
+const clip = (l: string) => (l.length > MAX_LINE ? `${l.slice(0, MAX_LINE - 1)}…` : l);
+
+/**
+ * The Telegram message for a change, as plain text (no parse mode, so realm text needs no
+ * escaping). It always cites the block and the full tx hash so the change can be checked
+ * (AGENTS.md rule 9).
+ */
+export function pingText(p: Ping): string {
+  const name = p.page.replace(/^gno\.land/, "");
+  const head = `${name}${p.section ? ` · ${p.section}` : ""} changed`;
+  const call = p.calls.at(-1);
+  const proof = call
+    ? [`block ${fmt(call.height)} · tx ${call.hash}`, `${call.func}() by ${call.caller}`]
+    : [`block ${fmt(p.height)} · no direct call to this realm; found by re-reading the page`];
+  if (p.calls.length > 1) proof.push(`(+${p.calls.length - 1} earlier call${p.calls.length > 2 ? "s" : ""} since the last ping)`);
+  const lines = [...p.diff.added.map((l) => `+ ${clip(l)}`), ...p.diff.removed.map((l) => `− ${clip(l)}`)];
+  const shown = lines.slice(0, MAX_PING_LINES);
+  if (lines.length > shown.length) shown.push(`… and ${lines.length - shown.length} more lines`);
+  return [head, ...proof, "", ...shown, "", p.gnoweb].join("\n");
+}
+
+/* ---------------- realm values ---------------- */
+
+/** Unquotes a Go string literal body (the realm's qeval output uses Go quoting). */
+export function unquoteGo(body: string): string {
+  return body.replace(/\\(x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}|[0-7]{3}|.)/g, (_, e: string) => {
+    switch (e[0]) {
+      case "n": return "\n";
+      case "t": return "\t";
+      case "r": return "\r";
+      case "a": return "\x07";
+      case "b": return "\b";
+      case "f": return "\f";
+      case "v": return "\v";
+      case "x":
+      case "u":
+      case "U": return String.fromCodePoint(parseInt(e.slice(1), 16));
+      default: return /^[0-7]{3}$/.test(e) ? String.fromCharCode(parseInt(e, 8)) : e;
+    }
+  });
+}
+
+/** Parses a qeval result such as `("text" string)`, `(true bool)` or `(3 int)`. */
+export function parseGnoValue(raw: string): string | boolean | number {
+  const t = raw.trim();
+  const str = /^\("((?:[^"\\]|\\.)*)" string\)$/s.exec(t);
+  if (str) return unquoteGo(str[1]);
+  const b = /^\((true|false) bool\)$/.exec(t);
+  if (b) return b[1] === "true";
+  const n = /^\((-?\d+) u?int(?:8|16|32|64)?\)$/.exec(t);
+  if (n) return Number(n[1]);
+  throw new Error(`unexpected realm value: ${t.slice(0, 120)}`);
+}
+
+export type Watch = { id: number; owner: string; height: number; path: string; section: string };
+
+/** The realm's WatchesAfter output: one watch per line, tab-separated. */
+export function parseWatches(text: string): Watch[] {
+  return text
+    .split("\n")
+    .filter((l) => l.trim() !== "")
+    .map((l) => {
+      const [id, owner, height, path, section = ""] = l.split("\t");
+      return { id: Number(id), owner, height: Number(height), path, section };
+    })
+    .filter((w) => Number.isSafeInteger(w.id) && w.id > 0 && /^g1[0-9a-z]{38}$/.test(w.owner) && w.path.startsWith("gno.land/r/"));
+}
+
+/* ---------------- Telegram link payload ---------------- */
+
+/**
+ * A `t.me/<bot>?start=` payload: `<address>_<code>`. Telegram allows 64 characters of
+ * [A-Za-z0-9_-]; a g1 address is 40, so the code is 16 to 23 characters.
+ */
+export function parseLinkPayload(payload: string): { address: string; code: string } | null {
+  const m = /^(g1[0-9a-z]{38})_([A-Za-z0-9-]{16,23})$/.exec(payload.trim());
+  return m ? { address: m[1], code: m[2] } : null;
+}
