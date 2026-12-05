@@ -1,0 +1,20 @@
+{
+  "name": "belfry-relay",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test src/"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "6.0.3"
+  }
+}

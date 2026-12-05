@@ -7,6 +7,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    "relay/**",
+    "gno/**",
     "internal/**",
     "ui-audit/**",
     // Default ignores of eslint-config-next:
