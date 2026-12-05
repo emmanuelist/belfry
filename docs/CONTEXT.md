@@ -77,7 +77,7 @@ session has to re-derive it or trust training data. Read before touching an inte
 |---|---|---|
 | DATABASE_URL | Neon Postgres for the relay and web app | provisioned by the Neon integration; `vercel env pull` |
 | GNO_RPC | Relay's chain RPC (defaults to onyx) | docs/CONTEXT.md platforms |
-| TELEGRAM_BOT_TOKEN | Bot that sends pings (not yet set in Vercel) | @BotFather (`/newbot`); the user's test bot is @realmwatch_test_bot |
+| TELEGRAM_BOT_TOKEN | Bot that sends pings (not yet set in Vercel) | @BotFather (`/newbot`); the bot is @belfry_ping_bot (was @realmwatch_test_bot until 2026-12-05); the relay keeps its update cursor per bot (`tg_offset:<bot id>`) because update ids restart with a new token |
 | (local only) gnokey home | Testnet keys `deployer` (g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a) and `actor` (g1qm9x5kr0w7ujckwxhyfhs46wlwrna09sux0tra) | `~/.local/gno-keys/gnome`, outside the repo; recovery phrases there too |
 
 ## Gno traps found in M2 (2026-12-05)

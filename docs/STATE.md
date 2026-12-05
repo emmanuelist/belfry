@@ -36,7 +36,7 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 | Demo realms for M2: belltower, bellrope, bellfeed; package p/…/feed | onyx-1 | gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belltower (…/bellrope, …/bellfeed); gno.land/p/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/feed | 2026-12-05 |
 | Belfry realm v1 (current; v0 retired, its 3 watches left behind) | onyx-1 | gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belfry/v1 | 2026-12-04 |
 | Web app (landing, D-007) | Vercel production | https://belfry-sandy.vercel.app | 2026-12-05 |
-| Relay v1 daemon | Vercel production, iad1 | daemon `relay` (@realmwatch_test_bot) — **scaled to 0 by override** after the E-008 run (D-006) | 2026-12-05 |
+| Relay v1 daemon | Vercel production, iad1 | daemon `relay` (@belfry_ping_bot) — **scaled to 0 by override** after the E-008 run (D-006) | 2026-12-05 |
 | Neon Postgres `belfry-db` | free plan | `DATABASE_URL` | 2026-12-05 |
 
 ## Broken or unverified

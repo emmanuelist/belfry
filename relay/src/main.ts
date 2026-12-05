@@ -50,7 +50,10 @@ async function every(name: string, ms: number, step: (n: number) => Promise<unkn
 }
 
 async function bot() {
-  let offset = Number((await db.getState(sql, "tg_offset")) ?? 0);
+  // Update ids belong to one bot, so the cursor is kept per bot: a new token starts from its own first
+  // update instead of waiting past the old bot's ids. The part before ":" is the bot's public user id.
+  const key = `tg_offset:${(process.env.TELEGRAM_BOT_TOKEN ?? "").split(":")[0]}`;
+  let offset = Number((await db.getState(sql, key)) ?? 0);
   while (!shutdown.signal.aborted) {
     try {
       const updates = await tg.updates(offset, 25);
@@ -61,7 +64,7 @@ async function bot() {
           log(`update ${u.update_id} failed: ${(err as Error).message}`);
         }
         offset = u.update_id + 1;
-        await db.setState(sql, "tg_offset", String(offset));
+        await db.setState(sql, key, String(offset));
       }
     } catch (err) {
       log(`bot poll failed: ${(err as Error).message}`);
