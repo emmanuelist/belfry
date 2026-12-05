@@ -19,7 +19,7 @@ Deadline source: https://dorahacks.io/hackathon/gnome-tavern/detail (captured in
 - [x] `gno/r/belfry` v0 (Watch / Unwatch / Link / Render / WatchesAfter) with tests, live on onyx — E-004
 - [x] GitHub repo (private until 2026-12-16, D-005) + Vercel production deploy — E-005
 - [x] Relay host and store decided with a spike — D-006, E-006
-- [ ] Design direction locked — done when three concepts from the product's world are screenshotted beside references in `internal/design/bar/` and one is chosen (DECISIONS entry)
+- [x] Design direction locked — D-007; brief .impeccable/surfaces/src-app-page-tsx.md
 
 ### M1 · Walking skeleton
 - placeholder: detailed items written when M0 closes

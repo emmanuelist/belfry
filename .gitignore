@@ -46,3 +46,7 @@ next-env.d.ts
 
 # keep the template of env vars
 !.env.example
+
+# browser tool scratch
+.playwright-cli/
+.playwright-mcp/
