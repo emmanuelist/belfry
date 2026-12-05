@@ -3,7 +3,7 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 
 **Thesis:** When a transaction changes any Gno.land realm page, Belfry sends you the lines that changed — and the realm doesn't have to do a thing.
 **Milestone:** M3 · UI pass (checkpoint 2026-12-14 17:33 UTC); M2 done 2026-12-05 · **Deadline:** 2026-12-18 01:00 UTC (internal target 2026-12-17 01:00 UTC)
-**Next action:** M3 benchmark fixes (D-015): #4 plain markdown for real realms, #5 first-screen focus, #2 demo board realm with realistic notices + gov/dao watch; then re-run `/benchmark judge`
+**Next action:** re-run `/benchmark judge` on the D-015 fixes (done: #4 69e63a3, #5 ad7c3bc, #2 eff1022/67c1ed8, new bot 6aa5d0f); "Pings are paused" stays until the relay runs continuously from 2026-12-08
 **Blocked on:** nothing
 
 ## Works (verified this session)
@@ -27,12 +27,15 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 | The sweep pings a change made through another realm: bellrope Pull → belltower ping citing that tx, 39 s after the block | message text from Neon | E-017 |
 | A value beside a moving height still pings: Ring on belltower delivered with the count line only, 7.2 s after the block | Neon delivery row | E-016 |
 | M3 critique fixes live: proof first on phones (D-014), sign gutter, no-wallet states, read-only lookup and relay status on /watches, ?realm= / ?address= links, watched-realm chips | screens at 375×667/812, 768, 1440; 320–1920 no overflow; production HTML has the strip | PLAN M3 |
+| Village board is the demo page: a Post at 1,646,331 pinged in 7.4 s via @belfry_bell_bot; watches on bellboard and gov/dao | Neon delivery row; production screens 375/1440 | E-021, E-022 |
+| Real-realm markdown shown plain (gov/dao section names), og:title with the claim, card opens on whole lines, Replay on the first screen at 1440 | gov/dao preview at 375/1440; production HTML | 69e63a3, ad7c3bc |
 | `belfry` realm v0 (now v1, E-016): Watch/Unwatch/Link, Render directory, `WatchesAfter` for the relay; 6 tests incl. failure paths | `npm run gno:test`; Watch tx read back on onyx | E-004 |
 
 ## Deployed
 | What | Network or environment | Address / URL | Last checked |
 |---|---|---|---|
-| Spike realm (throwaway) | onyx-1 | gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/bellspike | 2026-12-04 |
+| Demo page: village board (D-016) | onyx-1 | gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/bellboard | 2026-12-05 |
+| Spike realm (throwaway, no longer the demo page) | onyx-1 | gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/bellspike | 2026-12-04 |
 | Demo realms for M2: belltower, bellrope, bellfeed; package p/…/feed | onyx-1 | gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belltower (…/bellrope, …/bellfeed); gno.land/p/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/feed | 2026-12-05 |
 | Belfry realm v1 (current; v0 retired, its 3 watches left behind) | onyx-1 | gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belfry/v1 | 2026-12-04 |
 | Web app (landing, D-007) | Vercel production | https://belfry-sandy.vercel.app | 2026-12-05 |
