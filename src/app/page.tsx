@@ -43,7 +43,13 @@ export default async function Home() {
   return (
     <>
       <main>
-        <Stage demo={demo} scene={<Scene />} heading={heading} lede={site.lede} />
+        <Stage
+          demo={demo}
+          scene={<Scene />}
+          heading={heading}
+          lede={site.lede}
+          watched={watches.ok ? watches.rows.map((r) => r.path).slice(0, 4) : []}
+        />
         <Below demo={demo} watches={watches} />
       </main>
       <Footer />

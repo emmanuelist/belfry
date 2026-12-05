@@ -17,7 +17,7 @@ export function Footer() {
           The Belfry realm
         </a>
         <a href={`https://t.me/${site.bot}`} target="_blank" rel="noopener noreferrer">
-          @{site.bot}
+          Telegram bot
         </a>
         <Link href="/privacy">Privacy</Link>
         <Link href="/terms">Terms</Link>

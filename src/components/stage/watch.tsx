@@ -218,14 +218,14 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
           {linked ? (
             <>
               <a className={s.watchButton} href={linked.url} target="_blank" rel="noopener noreferrer">
-                Open @{site.bot} and press Start
+                Open Belfry’s bot in Telegram
               </a>
               <p className={s.watchFine}>
                 Code committed on chain{linked.sent.height ? ` in block ${fmt(linked.sent.height)}` : ""} (tx{" "}
                 <a href={gnoscanTx(linked.sent.hash)} target="_blank" rel="noopener noreferrer" title={linked.sent.hash}>
                   {short(linked.sent.hash)}
                 </a>
-                ). The bot links your chat only if this link&apos;s code hashes to it, and each link works once.
+                ). Press Start in @{site.bot}: it links your chat only if this link&apos;s code hashes to it, and each link works once.
               </p>
             </>
           ) : (

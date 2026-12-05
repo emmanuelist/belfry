@@ -256,7 +256,21 @@ function SoundIcon({ on }: { on: boolean }) {
 
 /* ---------------- the stage ---------------- */
 
-export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: ReactNode; heading: ReactNode; lede: string }) {
+export function Stage({
+  demo,
+  scene,
+  heading,
+  lede,
+  watched,
+}: {
+  demo: DemoState;
+  scene: ReactNode;
+  heading: ReactNode;
+  lede: string;
+  /** Pages people watch now, from the realm: real starting points for the preview. */
+  watched: string[];
+}) {
+  const colRef = useRef<HTMLDivElement>(null);
   const first = demo.ok ? demo.read : null;
   const firstCall = first?.calls.at(-1);
   const firstLit = first ? linesFor(first.render, firstCall) : [];
@@ -474,9 +488,19 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
       setFormError((err as Error).message);
       return;
     }
+    await preview(target);
+  };
+
+  const preview = async (target: string) => {
+    setFormError(null);
     setPending(true);
     try {
       await switchTo(target);
+      // Stacked layout: the page card is below the form, so bring it into view.
+      if (!matchMedia("(min-width: 64rem)").matches) {
+        const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        colRef.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+      }
     } catch (err) {
       const code = err instanceof ChainError ? err.code : "unreachable";
       setFormError(
@@ -564,6 +588,28 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
           ) : (
             <p className={s.fine}>Reads the page live from onyx-1. No wallet needed to look.</p>
           )}
+          {watched.filter((w) => w !== page).length ? (
+            <div className={s.chips}>
+              <span className={s.chipsLabel}>Watched now</span>
+              {watched
+                .filter((w) => w !== page)
+                .map((w) => (
+                  <button
+                    key={w}
+                    type="button"
+                    className={s.chip}
+                    title={w}
+                    disabled={pending}
+                    onClick={() => {
+                      setInput(w.replace(/^gno\.land\/r\//, ""));
+                      preview(w).catch(() => {});
+                    }}
+                  >
+                    {w.split("/").pop()}
+                  </button>
+                ))}
+            </div>
+          ) : null}
           <WatchPanel key={page} page={page} render={render} />
           {!isDemo ? (
             <button className={s.back} type="button" onClick={() => switchTo(DEMO_PAGE, DEMO_LIVE_AT).catch(() => {})}>
@@ -572,7 +618,7 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
           ) : null}
         </div>
 
-        <div className={s.col}>
+        <div className={s.col} ref={colRef}>
           <PageCard page={page} render={render} volatile={volatile} lit={lit} slamKey={slamKey} flick={flick} status={status} />
           <div className={s.caption} data-kind={view?.kind ?? "none"}>{caption(view)}</div>
           <Message id="ping" page={page} view={view} arriveKey={arriveKey} stampKey={stampKey} />
@@ -614,7 +660,7 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
             disabled={!view}
             onClick={() => view && strike(view, true)}
           >
-            Replay the last real change
+            {view ? "Replay the last real change" : "No change on this page to replay yet"}
           </button>
         </div>
       </div>
