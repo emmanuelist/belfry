@@ -40,6 +40,10 @@
   font: 400 1.5rem/1.2 var(--font-display);
   color: var(--color-bronze);
 }
+/* each step's numeral carries the colour its specimen uses: confirmed, ignored, changed */
+.numOk { color: var(--color-patina); }
+.numNoise { color: var(--color-noise); }
+.numLit { color: var(--color-lit); }
 .stepBody,
 .prose {
   display: grid;
@@ -62,6 +66,18 @@
   overflow-wrap: anywhere;
 }
 .k { color: var(--color-bronze); }
+/* meaning colours (globals.css): confirmed on chain, ignored noise */
+.ok { color: var(--color-patina); }
+.noise { color: var(--color-noise); }
+.masked {
+  display: inline-block;
+  margin-left: 0.25rem;
+  padding: 0 0.5rem;
+  border: 1px dashed oklch(0.76 0.06 255 / 0.55);
+  border-radius: 5px;
+  font: 500 var(--text-label) var(--font-sans);
+  color: var(--color-noise);
+}
 .nw { white-space: nowrap; }
 .arrow { color: var(--color-text-faint); padding-inline: 0.25rem; }
 .note { display: block; margin-top: 0.25rem; color: var(--color-text-faint); }

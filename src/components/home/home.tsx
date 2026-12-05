@@ -53,7 +53,7 @@ export function Home({ demo, watches }: { demo: DemoState; watches: WatchSummary
         </h2>
         <ol className={s.steps}>
           <li className={s.step}>
-            <span className={s.num} aria-hidden="true">
+            <span className={`${s.num} ${s.numOk}`} aria-hidden="true">
               I
             </span>
             <div className={s.stepBody}>
@@ -65,14 +65,16 @@ export function Home({ demo, watches }: { demo: DemoState; watches: WatchSummary
               {w ? (
                 <p className={s.specimen}>
                   <span className={s.k}>Watch</span>(&quot;…/{w.path.split("/").pop()}&quot;
-                  {w.section ? `, "${w.section}"` : ""}) <span className={s.arrow}>→</span> watch #{w.id} at block{" "}
-                  {fmt(w.height)} by <span className={s.nw}>{who(w.owner)}</span>
+                  {w.section ? `, "${w.section}"` : ""}) <span className={s.arrow}>→</span>{" "}
+                  <span className={s.ok}>
+                    watch #{w.id} at block {fmt(w.height)} by <span className={s.nw}>{who(w.owner)}</span>
+                  </span>
                 </p>
               ) : null}
             </div>
           </li>
           <li className={s.step}>
-            <span className={s.num} aria-hidden="true">
+            <span className={`${s.num} ${s.numNoise}`} aria-hidden="true">
               II
             </span>
             <div className={s.stepBody}>
@@ -83,7 +85,8 @@ export function Home({ demo, watches }: { demo: DemoState; watches: WatchSummary
               </p>
               {moving ? (
                 <p className={s.specimen}>
-                  {moving[0]} <span className={s.arrow}>→</span> {moving[1]}
+                  <span className={s.noise}>{moving[0]}</span> <span className={s.arrow}>→</span>{" "}
+                  <span className={s.noise}>{moving[1]}</span> <span className={s.masked}>masked</span>
                   {quiet !== null ? (
                     <span className={s.note}>{fmt(quiet)} blocks on the demo page where only this moved</span>
                   ) : null}
@@ -92,7 +95,7 @@ export function Home({ demo, watches }: { demo: DemoState; watches: WatchSummary
             </div>
           </li>
           <li className={s.step}>
-            <span className={s.num} aria-hidden="true">
+            <span className={`${s.num} ${s.numLit}`} aria-hidden="true">
               III
             </span>
             <div className={s.stepBody}>

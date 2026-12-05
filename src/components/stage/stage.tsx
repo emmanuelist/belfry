@@ -561,7 +561,7 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
 
         <div className={s.col}>
           <PageCard page={page} render={render} volatile={volatile} lit={lit} slamKey={slamKey} flick={flick} status={status} />
-          <div className={s.caption}>{caption(view)}</div>
+          <div className={s.caption} data-kind={view?.kind ?? "none"}>{caption(view)}</div>
           <Message page={page} view={view} arriveKey={arriveKey} stampKey={stampKey} />
         </div>
 
@@ -574,7 +574,7 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
               </p>
               <Trace liveAt={first.liveAt} height={height} calls={calls} />
               <div className={s.stats}>
-                <span>
+                <span className={s.q}>
                   blocks where only the height moved, ignored <b>{fmt(quiet)}</b>
                 </span>
                 <span className={s.r}>

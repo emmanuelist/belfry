@@ -148,7 +148,7 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
             {busy ? (
               <span className={s.watchBusy}>{BUSY_TEXT[busy]}</span>
             ) : noWallet ? (
-              <>Watching needs the Adena wallet extension in a desktop browser. Previewing pages works anywhere.</>
+              <>Watching needs the Adena extension in a desktop browser.</>
             ) : (
               <>Watching signs one call to the Belfry realm on onyx. Adena shows the test-GNOT fee before you approve.</>
             )}

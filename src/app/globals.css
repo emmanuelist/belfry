@@ -7,10 +7,20 @@
  * Signature colours, each with one job:
  *   bronze  the bell's metal: the primary action and the moment a real change rang
  *   lit     bronze in lamplight: the changed line itself, wherever it appears
+ * Meaning colours (D-011), each from the bell's world, each paired with a word or shape:
+ *   noise   moonlight: what Belfry ignores (masked numbers, the per-block beat, the flat trace)
+ *   patina  verdigris, the green old bronze grows: confirmed by the chain or the relay
+ *           (delivered, watching, read back, live)
+ *   removed rust: a line a change took away (always struck through, always "−")
+ *   danger  an error the visitor can act on
+ * On the parchment slip the same roles are inks (ink-patina, ink-rust, ink-bronze) and the
+ * added line is a lamplit highlighter band.
  * Neutrals carry the palette's hue: night is blue (269), ink is parchment (86).
  * Contrast measured 2026-12-05 (OKLCH to linear sRGB, WCAG ratio) on night / surface-raised:
  * text 15.8/14.5, text-muted 10.4/9.5, text-faint 6.1/5.5, bronze 8.4/7.7, lit 13.0/11.9,
- * danger 7.2/6.6; on-bronze on bronze 8.2; lit on the changed-line tint 6.0; border 3.09.
+ * danger 7.2/6.6; on-bronze on bronze 8.2; lit on the changed-line tint 6.0; border 3.09;
+ * noise 8.8/8.1, patina 10.5/9.6, removed 7.4/6.8; on-patina on patina 10.0. On parchment:
+ * ink-patina 6.2, ink-rust 6.0, ink-bronze 5.9 (5.2+ on the highlighter band).
  * The glass panes sit darker than night over the scene, so these are the floor.
  */
 @theme {
@@ -47,6 +57,17 @@
   --color-bronze: oklch(0.751 0.132 73.4);
   --color-lit: oklch(0.879 0.117 80.6);
   --color-on-bronze: oklch(0.189 0.026 77.5);
+  --color-noise: oklch(0.76 0.06 255);
+  --color-noise-tint: oklch(0.76 0.06 255 / 0.1);
+  --color-patina: oklch(0.8 0.09 172);
+  --color-patina-tint: oklch(0.8 0.09 172 / 0.1);
+  --color-on-patina: oklch(0.2 0.03 172);
+  --color-removed: oklch(0.72 0.08 40);
+  --color-ink: oklch(0.24 0.03 60);
+  --color-ink-patina: oklch(0.44 0.08 172);
+  --color-ink-rust: oklch(0.47 0.11 38);
+  --color-ink-bronze: oklch(0.47 0.1 65);
+  --color-highlight: oklch(0.879 0.117 80.6 / 0.5);
   --color-accent: var(--color-bronze);
   --color-danger: oklch(0.72 0.15 30);
 

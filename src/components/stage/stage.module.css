@@ -106,14 +106,14 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--color-bronze);
+  background: var(--color-noise);
 }
 .beat {
   animation: beat 0.9s ease-out;
 }
 @keyframes beat {
-  0% { box-shadow: 0 0 0 0 oklch(0.751 0.132 73.4 / 0.7); }
-  100% { box-shadow: 0 0 0 9px oklch(0.751 0.132 73.4 / 0); }
+  0% { box-shadow: 0 0 0 0 oklch(0.76 0.06 255 / 0.7); }
+  100% { box-shadow: 0 0 0 9px oklch(0.76 0.06 255 / 0); }
 }
 
 /* ---------- composition ---------- */
@@ -325,8 +325,8 @@
   margin-right: 0.5rem;
   padding: 0.125rem 0.5rem;
   border-radius: 999px;
-  background: var(--color-bronze);
-  color: var(--color-on-bronze);
+  background: var(--color-patina);
+  color: var(--color-on-patina);
   font-size: var(--text-label);
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -365,7 +365,8 @@
 }
 .pageHead b { color: var(--color-text); font-weight: 500; }
 .pagePath { min-width: 0; overflow-wrap: anywhere; }
-.fresh { white-space: nowrap; }
+.fresh { display: inline-flex; align-items: center; gap: 0.375rem; white-space: nowrap; color: var(--color-patina); }
+.fresh::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .stale { white-space: nowrap; color: var(--color-danger); }
 .md {
   padding: 0.75rem 1rem 1rem;
@@ -387,19 +388,19 @@
 }
 .mdH1 { color: var(--color-text); font-weight: 700; }
 .mdH2 { color: var(--color-text); font-weight: 700; }
-.noise { display: flex; align-items: center; gap: 0.25rem 0.5rem; flex-wrap: wrap; }
+.noise { display: flex; align-items: center; gap: 0.25rem 0.5rem; flex-wrap: wrap; color: var(--color-noise); }
 .tag {
   padding: 0 0.5rem;
-  border: 1px dashed var(--color-border);
+  border: 1px dashed oklch(0.76 0.06 255 / 0.55);
   border-radius: 5px;
   font: 500 var(--text-label) var(--font-sans);
-  color: var(--color-text-faint);
+  color: var(--color-noise);
   transition: border-color 0.3s, color 0.3s, background 0.3s;
 }
+/* a block passed and only the masked number moved: the tag flickers moonlight, never bronze */
 .flick {
-  border-color: var(--color-bronze);
-  color: var(--color-lit);
-  background: oklch(0.751 0.132 73.4 / 0.08);
+  border-color: var(--color-noise);
+  background: var(--color-noise-tint);
 }
 .rang {
   margin: 0.25rem -1rem;
@@ -412,7 +413,7 @@
 @keyframes slam {
   0% { transform: translateX(-14px) scale(1.03); background: oklch(0.879 0.117 80.6 / 0.55); color: var(--color-text); }
 }
-.removed { color: var(--color-text-faint); text-decoration: line-through; }
+.removed { color: var(--color-removed); text-decoration: line-through; }
 .empty { color: var(--color-text-faint); font-family: var(--font-sans); }
 
 /* ---------- the delivered message ---------- */
@@ -426,13 +427,17 @@
 }
 .caption::before {
   content: "";
+  flex: none;
   width: 1.5rem;
-  height: 1px;
-  background: var(--color-bronze);
+  height: 2px;
+  background: var(--color-text-faint);
 }
+.caption[data-kind="delivered"]::before { background: var(--color-patina); }
+.caption[data-kind="sending"]::before { background: var(--color-bronze); }
+.caption[data-kind="unsent"]::before { background: var(--color-removed); }
 /* the slip: parchment (the palette's text colour as a ground), ink from the night's hue */
 .slip {
-  --ink: oklch(0.24 0.03 60);
+  --ink: var(--color-ink);
   --ink-soft: oklch(0.24 0.03 60 / 0.68);
   position: relative;
   padding: 1rem 1.125rem 0.75rem;
@@ -474,8 +479,11 @@
 .slipLines { list-style: none; margin: 0.625rem 0 0; padding: 0; font: 400 0.875rem/1.5 var(--font-mono); }
 .slipLines li { padding: 0.125rem 0; overflow-wrap: anywhere; }
 .slipLines li > span { display: inline-block; width: 1ch; font-weight: 700; }
+/* added: a lamplit highlighter band on the paper; removed: rust ink, struck */
 .slipAdd { font-weight: 600; }
-.slipDel { color: var(--ink-soft); text-decoration: line-through; }
+.slipAdd > span:first-child { color: var(--color-ink-bronze); }
+.slipAdd mark { background: var(--color-highlight); color: inherit; padding: 0 0.15em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.slipDel { color: var(--color-ink-rust); text-decoration: line-through; }
 .slipMore { color: var(--ink-soft); font-style: italic; }
 .slipNone { margin-top: 0.625rem; font-size: var(--text-small); color: var(--ink-soft); }
 .slipEmpty { rotate: 0deg; }
@@ -503,6 +511,11 @@
 .slipFoot a:focus-visible { outline-color: var(--ink); }
 .sending::after { content: "…"; display: inline-block; width: 1.2em; animation: sending 1.2s steps(4) infinite; overflow: hidden; vertical-align: bottom; }
 @keyframes sending { 0% { width: 0; } 100% { width: 1.2em; } }
+/* the slip's status, one ink per state: received is a verdigris rubber stamp */
+.stOk { padding: 0.0625rem 0.375rem; border: 1.5px solid currentColor; border-radius: 3px; color: var(--color-ink-patina); }
+.stSend { color: var(--color-ink-bronze); }
+.stUnsent { color: var(--color-ink-rust); }
+.stSpec { color: var(--ink-soft); }
 .stamp { animation: stamp 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes stamp { 0% { transform: scale(1.6); opacity: 0; } }
 .arrive { animation: arrive 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -555,6 +568,7 @@
 }
 .stats b { color: var(--color-text); font: 500 1rem var(--font-mono); font-variant-numeric: tabular-nums; }
 .stats .r b { color: var(--color-lit); }
+.stats .q b { color: var(--color-noise); }
 .replay {
   min-height: 44px;
   width: 100%;

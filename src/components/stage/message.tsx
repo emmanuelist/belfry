@@ -66,15 +66,15 @@ export function Message({ page, view, arriveKey, stampKey }: { page: string; vie
   const lines = [...f.added.map((l) => ["+", l] as const), ...f.removed.map((l) => ["−", l] as const)];
   const status =
     view.kind === "delivered" ? (
-      <span key={stampKey} className={stampKey ? s.stamp : undefined}>
+      <span key={stampKey} className={`${s.stOk} ${stampKey ? s.stamp : ""}`}>
         received <time dateTime={view.d.sentAt}>{clock(view.d.sentAt)}</time> UTC
       </span>
     ) : view.kind === "sending" ? (
-      <span className={s.sending}>sending</span>
+      <span className={`${s.stSend} ${s.sending}`}>sending</span>
     ) : view.kind === "unsent" ? (
-      <span>not sent</span>
+      <span className={s.stUnsent}>not sent</span>
     ) : (
-      <span>specimen</span>
+      <span className={s.stSpec}>specimen</span>
     );
 
   return (
@@ -103,7 +103,7 @@ export function Message({ page, view, arriveKey, stampKey }: { page: string; vie
         <ul className={s.slipLines}>
           {lines.slice(0, MAX_LINES).map(([sign, l], i) => (
             <li key={i} className={sign === "+" ? s.slipAdd : s.slipDel}>
-              <span aria-label={sign === "+" ? "added" : "removed"}>{sign}</span> {l}
+              <span aria-label={sign === "+" ? "added" : "removed"}>{sign}</span> {sign === "+" ? <mark>{l}</mark> : l}
             </li>
           ))}
           {lines.length > MAX_LINES ? <li className={s.slipMore}>and {lines.length - MAX_LINES} more lines</li> : null}

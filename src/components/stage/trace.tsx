@@ -93,7 +93,7 @@ export function Trace({ liveAt, height, calls }: { liveAt: number; height: numbe
         );
       })}
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`${fmt(span)} blocks since the realm went live, ${calls.length} of them changed the page`}>
-        <path d={d} fill="none" stroke="var(--color-text-muted)" strokeOpacity="0.55" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        <path d={d} fill="none" stroke="var(--color-noise)" strokeOpacity="0.6" strokeWidth="1" vectorEffect="non-scaling-stroke" />
         {spikes.map((x, i) => (
           <line key={i} x1={x} x2={x} y1={BASE} y2={BASE - SPIKE} stroke="var(--color-lit)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
         ))}
