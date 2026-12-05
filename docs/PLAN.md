@@ -22,8 +22,8 @@ Deadline source: https://dorahacks.io/hackathon/gnome-tavern/detail (captured in
 - [x] Design direction locked — D-007; brief .impeccable/surfaces/src-app-page-tsx.md
 
 ### M1 · Walking skeleton
-- [ ] Landing built in the app per D-007 on live onyx data: server-rendered realm page (masked height line, last real change) and history trace in the first HTML; client goes live; the strike fires only on a real render change. Done when 360/375/393/430/1440 pass with no overflow, screenshots at 375 and 1440, gate green, deployed
-- [ ] Shared core (render read, volatile-line masking, line diff) used by both the web app and the relay, with tests for noise-only, real change, removed lines, empty render, RPC error
+- [x] Landing built in the app per D-007 on live onyx data (E-007; ui-audit on production: no FAIL, WARNs: 7-line h1 per D-008, card visible at ~2.7 s unthrottled): server-rendered realm page (masked height line, last real change) and history trace in the first HTML; client goes live; the strike fires only on a real render change. Done when 360/375/393/430/1440 pass with no overflow, screenshots at 375 and 1440, gate green, deployed
+- [x] Shared core (render read, token-level masking, line diff) in relay/src/core, 14 tests in CI — used by both the web app and the relay, with tests for noise-only, real change, removed lines, empty render, RPC error
 - [ ] Relay v1: reads watches from the `belfry` realm, follows the indexer for watched realms, re-renders, diffs, sends Telegram citing block + tx; persisted cursor, snapshots and delivery log in Neon; retries with backoff; no double-send across restart. Done when a Post on bellspike yields one Telegram message from the deployed daemon, logged in Neon
 - [ ] Relay running continuously from 2026-12-08 (clear the scale override, D-006)
 - [ ] Telegram link flow: the site issues a one-time code, the bot receives it, the realm's `Link` commits its sha256; an unlinked chat gets nothing. Done when a linked chat receives a ping for a watch made from the site
