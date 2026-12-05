@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import type { RealmCall } from "./core/onyx.ts";
+import { BELFRY_REALM, type RealmCall } from "./core/onyx.ts";
 import type { Watch } from "./core/ping.ts";
 import type { Change, Delivery, Snapshot, Sql } from "./db.ts";
 import { handleUpdate, processPage, retryPending, sweep, syncWatches, tick, type Deps, type Store } from "./relay.ts";
@@ -31,6 +31,11 @@ function world() {
     activeWatches: async () => [...watches.values()].filter((w) => w.active).map(({ active: _a, ...w }) => w),
     deactivateWatch: async (_s, id) => void (watches.get(id)!.active = false),
     maxWatchId: async () => Math.max(0, ...watches.keys()),
+    clearWatches: async () => {
+      const n = watches.size;
+      watches.clear();
+      return n;
+    },
     getSnapshot: async (_s, p) => snaps.get(p) ?? null,
     saveSnapshot: async (_s, sn) => (snaps.set(sn.path, sn), sn),
     recordChange: async (_s, c) => {
@@ -221,6 +226,22 @@ test("watches sync from the realm and unwatched ones are dropped", async () => {
   w.chain.realm.set("WatchExists(2)", "(false bool)");
   assert.equal(await syncWatches(w.deps, true), 2);
   assert.deepEqual([...w.watches.values()].map((x) => [x.id, x.active]), [[1, true], [2, false]]);
+});
+
+test("moving to a new belfry realm drops the old mirror once; linked chats stay", async () => {
+  const w = world();
+  w.watches.set(7, { id: 7, owner: OWNER, height: 40, path: "gno.land/r/old", section: "", active: true });
+  w.links.push({ chat: 777, address: OWNER });
+  w.chain.realm.set("WatchesAfter(0, 200)", `("1\\t${OWNER}\\t90\\t${PAGE}\\t\\n" string)`);
+  w.chain.realm.set("WatchExists(1)", "(true bool)");
+  assert.equal(await syncWatches(w.deps, true), 1);
+  assert.deepEqual([...w.watches.keys()], [1]);
+  assert.equal(w.state.get("realm"), BELFRY_REALM);
+  assert.equal(w.links.length, 1);
+  // A second sync under the same realm keeps what it has.
+  w.chain.realm.set("WatchesAfter(1, 200)", '("" string)');
+  assert.equal(await syncWatches(w.deps, false), 0);
+  assert.deepEqual([...w.watches.keys()], [1]);
 });
 
 const code = "AbCdEf0123456789xyz";

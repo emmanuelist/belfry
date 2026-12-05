@@ -34,6 +34,7 @@ export type Store = Pick<
   | "activeWatches"
   | "deactivateWatch"
   | "maxWatchId"
+  | "clearWatches"
   | "getSnapshot"
   | "saveSnapshot"
   | "recordChange"
@@ -204,6 +205,13 @@ export async function sweep(d: Deps): Promise<void> {
 
 /** Mirrors new watches from the realm, and drops ones that were unwatched. */
 export async function syncWatches(d: Deps, checkRemoved: boolean): Promise<number> {
+  // A new belfry realm numbers its watches from 1 again: drop the mirror of the old one. Telegram
+  // links are keyed by address, not watch, so linked chats carry over.
+  if ((await d.db.getState(d.sql, "realm")) !== BELFRY_REALM) {
+    const dropped = await d.db.clearWatches(d.sql);
+    await d.db.setState(d.sql, "realm", BELFRY_REALM);
+    d.log(`watching realm ${BELFRY_REALM}; dropped ${dropped} watch(es) mirrored from the previous one`);
+  }
   let after = await d.db.maxWatchId(d.sql);
   let added = 0;
   for (;;) {

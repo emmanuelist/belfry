@@ -20,6 +20,7 @@ func TestWatchAndRender(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
 	id := Watch(cross(cur), "gno.land/r/gov/dao", "")
 	urequire.Equal(t, 1, id)
+	urequire.True(t, strings.Contains(Render(""), "**1** active watch on **1** page."), Render(""))
 	id2 := Watch(cross(cur), "  gno.land/r/gov/dao:20 ", "Votes")
 	urequire.Equal(t, 2, id2)
 	testing.SetRealm(testing.NewUserRealm(bob))

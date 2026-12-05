@@ -180,4 +180,4 @@ export async function blockTime(height: number, net: Network = ONYX): Promise<st
 }
 
 /** The Belfry subscription realm on onyx (E-004). */
-export const BELFRY_REALM = "gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belfry";
+export const BELFRY_REALM = "gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belfry/v1";

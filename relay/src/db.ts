@@ -73,6 +73,12 @@ export async function deactivateWatch(sql: Sql, id: number): Promise<void> {
   await sql`UPDATE watches SET active = false, synced_at = now() WHERE id = ${id}`;
 }
 
+/** Empties the watch mirror; used when the relay moves to a new belfry realm, whose ids restart at 1. */
+export async function clearWatches(sql: Sql): Promise<number> {
+  const rows = (await sql`DELETE FROM watches RETURNING id`) as { id: number }[];
+  return rows.length;
+}
+
 export async function maxWatchId(sql: Sql): Promise<number> {
   const rows = (await sql`SELECT coalesce(max(id), 0) AS m FROM watches`) as { m: number }[];
   return Number(rows[0].m);

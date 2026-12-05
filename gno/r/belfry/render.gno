@@ -17,7 +17,7 @@ func Render(path string) string {
 	var b strings.Builder
 	b.WriteString("# Belfry\n\n")
 	b.WriteString("When a transaction changes any Gno.land realm page, Belfry sends you the lines that changed — and the realm doesn't have to do a thing.\n\n")
-	b.WriteString(ufmt.Sprintf("**%d** active watches on **%d** pages.\n\n", watches.Size(), byPath.Size()))
+	b.WriteString(ufmt.Sprintf("**%d** active %s on **%d** %s.\n\n", watches.Size(), plural(watches.Size(), "watch", "watches"), byPath.Size(), plural(byPath.Size(), "page", "pages")))
 
 	b.WriteString("## Most-watched pages\n\n")
 	if byPath.Size() == 0 {
@@ -98,7 +98,7 @@ func pageLink(path string) string {
 }
 
 func ownerLink(addr string) string {
-	return "/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belfry:u/" + addr
+	return "/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belfry/v1:u/" + addr
 }
 
 func sectionNote(section string) string {
@@ -121,4 +121,11 @@ func short(addr string) string {
 		return addr
 	}
 	return addr[:8] + "…" + addr[len(addr)-4:]
+}
+
+func plural(n int, one, many string) string {
+	if n == 1 {
+		return one
+	}
+	return many
 }
