@@ -12,11 +12,11 @@ export const ONYX: Network = {
   chainId: "onyx-1",
 };
 
-/** The page that every surface shows by default: the test realm the spike posts to. */
-export const DEMO_PAGE = "gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/bellspike";
+/** The page every surface shows by default: bellboard, a village notice board (gno/r/bellboard). */
+export const DEMO_PAGE = "gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/bellboard";
 
-/** Height at which the demo realm went live (addpkg, docs/EVIDENCE.md E-001). */
-export const DEMO_LIVE_AT = 1626965;
+/** Height at which the demo realm was added (addpkg at 1,646,252, tx PLAHdQGs…; D-016). */
+export const DEMO_LIVE_AT = 1646252;
 
 export const MAX_PATH = 256;
 export const MAX_RENDER_BYTES = 256 * 1024;

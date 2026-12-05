@@ -129,7 +129,8 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
         return;
       }
       setBusy("sign");
-      const sent = await call(address, BELFRY_REALM, "Watch", [page, section], 10_000_000);
+      // Watch #6 (a 67-character path) used 11.6M gas on onyx; 10M was too tight.
+      const sent = await call(address, BELFRY_REALM, "Watch", [page, section], 25_000_000);
       setBusy("read");
       let found: WatchRow | null = null;
       for (let i = 0; i < 5 && !found; i++) {

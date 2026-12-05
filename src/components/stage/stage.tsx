@@ -664,7 +664,7 @@ export function Stage({
           <WatchPanel key={page} page={page} render={render} />
           {!isDemo ? (
             <button className={s.back} type="button" onClick={() => switchTo(DEMO_PAGE, DEMO_LIVE_AT).catch(() => {})}>
-              Back to the bell spike page
+              Back to the village board
             </button>
           ) : null}
         </div>

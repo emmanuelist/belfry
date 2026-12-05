@@ -177,7 +177,7 @@ export function Manage() {
         BELFRY_REALM,
         "Unwatch",
         [String(w.id)],
-        10_000_000,
+        20_000_000,
       );
       setStep("read");
       let rows = await readMine(address);
