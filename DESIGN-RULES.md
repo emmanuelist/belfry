@@ -165,7 +165,7 @@ The rules come in three parts, so an implementation preference is never mistaken
 
 *Why: a page built as a scaled desktop picture is oversized everywhere in between, and gets repaired forever.*
 
-- **Mobile-first, validated across the range.** 375 px is the primary design reference: write base styles for it and add `min-width` queries going up. 320 px is the mandatory minimum test, and 360 and 430 px are spot checks.
+- **Mobile-first, validated across the range.** 375 px is the primary design reference: write base styles for it and add `min-width` queries going up. 320 px is the mandatory minimum test. Today's phones mostly sit at 360–412 (Android) and 390–440 (iPhone), so 360, 393 and 430 px are checked on every UI change: 360 catches overflow from long values (hashes, realm paths), 393 is the common iPhone, 430 catches stretched or empty layouts.
 - **Every composition is designed per width, never scaled.** Grid, subgrid, flex, layering, overlap, absolute placement and sticky positioning are all fair, as long as each breakpoint is laid out for its space. The one thing forbidden is positioning page regions at percentages of a mockup and scaling the whole page as one picture. A mockup guides the look, never the layout.
 - **Never size type or layout as a fraction of the width:** no `calc(100vw / N)` units, and no `font-size` in raw `vw`. Viewport units are fine where the viewport is the point: full-bleed sections and backgrounds, full-screen navigation and immersive scenes (`dvh` or `svh` for heights, never `100vh`), and fluid spacing inside `clamp()`.
 - **Running text is capped at 45–75 characters** (`max-width: 65ch`), with at least a 1rem gutter on phones. The composition isn't capped: full-bleed, edge-to-edge and asymmetric layouts are welcome; a centred container is a default for text-heavy pages, not a rule.
@@ -211,13 +211,13 @@ The rules come in three parts, so an implementation preference is never mistaken
 
 *Why: a feature that works but looks unfinished, or looks finished but doesn't work, loses either way.*
 
-A UI change is done only when both are true: **it works** (real data, every state handled, the gate green) and **it looks like it belongs in a polished product** (checked on screen at 375 and 1440 px, consistent with the rest, nothing placeholder). Neither counts on its own.
+A UI change is done only when both are true: **it works** (real data, every state handled, the gate green) and **it looks like it belongs in a polished product** (checked on screen at 360, 375, 393, 430 and 1440 px, consistent with the rest, nothing placeholder). Neither counts on its own.
 
 ### 18. Check as you build, not at the end
 
 *Why: everything above is cheap while building and expensive to retrofit.*
 
-Every UI change is checked at 375 px and 1440 px before it's committed: screenshot both and look at them. Before a milestone, check 320, 375, 768, 1024, 1440 and 1920 px.
+Every UI change is checked at 360, 375, 393, 430 and 1440 px before it's committed: screenshot 375 and 1440 and look at them, and check the others for horizontal overflow and clipped text (`document.documentElement.scrollWidth === innerWidth`). Before a milestone, check 320, 360, 375, 393, 430, 768, 1024, 1280, 1440 and 1920 px.
 
 ```bash
 playwright-cli -s=check open http://localhost:3000

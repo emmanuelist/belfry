@@ -49,7 +49,7 @@ gh api repos/gnolang/gno/releases --jq '.[0].tag_name'
 
 ## Frontend conventions
 
-- **`DESIGN-RULES.md` is the authority for every interface**, above any skill or tool. Mobile-first at 375 px; screenshot 375 and 1440 before committing a UI change.
+- **`DESIGN-RULES.md` is the authority for every interface**, above any skill or tool. Mobile-first at 375 px; screenshot 375 and 1440 and check 360, 393 and 430 for overflow before committing a UI change.
 - Tokens live in `src/app/globals.css`. Type sizes are `clamp()` with rem floors and ceilings. Token names are product-flavoured (set when the direction is locked).
 - Fonts through `next/font` only; never `<link>` tags to font CDNs.
 - Every animation checks `prefers-reduced-motion`.
@@ -80,7 +80,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Design rules
 
-Read `DESIGN-RULES.md` before any UI work. It's the authority for layout, type, spacing, colour, touch and states: skills and tools, impeccable included, work inside it, and it wins any conflict. Build mobile-first at 375 px, with sizes and colours from the tokens in `src/app/globals.css`, and screenshot 375 and 1440 before committing a UI change.
+Read `DESIGN-RULES.md` before any UI work. It's the authority for layout, type, spacing, colour, touch and states: skills and tools, impeccable included, work inside it, and it wins any conflict. Build mobile-first at 375 px, with sizes and colours from the tokens in `src/app/globals.css`, and screenshot 375 and 1440 and check 360, 393 and 430 for overflow before committing a UI change.
 
 ## Where things live
 | Concern | File |
