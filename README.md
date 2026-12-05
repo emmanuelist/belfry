@@ -69,7 +69,7 @@ The web app is Next.js 16 (`npm run dev`); the relay is a Node 26 daemon (`relay
 ## Limits
 
 - **Testnet only.** Everything runs on onyx-1 and every fee is test GNOT. Nothing is on mainnet yet.
-- **The relay is trusted for delivery.** It reads the chain and sends the pings. Every ping cites its block and transaction so it can be checked, but delivery itself is not trustless.
+- **The relay is trusted for delivery.** It reads the chain and sends the pings. Every ping cites the chain so it can be checked: the block and transaction behind it, or, for a change no call to the realm explains, the blocks it happened between. Delivery itself is not trustless.
 - **One relay instance, on a free tier.** It runs on Vercel's free daemon quota and is scheduled to run continuously from 2026-12-08 through judging. While it's stopped, the site says so and watches wait on chain.
 - **Indirect changes arrive within a sweep interval** (about 60 s), and when several transactions fall in that range the ping cites the range, not a single hash.
 - **Telegram only.** One address can hold up to 25 watches. No audit.

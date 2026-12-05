@@ -15,7 +15,7 @@ export default function TermsPage() {
       <ul>
         <li>Belfry watches public realm pages and sends you the lines that changed. It runs on a testnet, and every fee is paid in test GNOT, which has no value.</li>
         <li>Delivery isn&rsquo;t guaranteed. A ping can be late or missing if the relay, the chain&rsquo;s RPC, the indexer or Telegram is down. Don&rsquo;t rely on Belfry for anything where a missed ping costs you money or safety.</li>
-        <li>Every ping names its block and transaction. When it matters, check the page and the transaction yourself.</li>
+        <li>Every ping names the block and transaction behind it, or, when no call to the realm explains a change, the blocks it happened between. When it matters, check the page and the transaction yourself.</li>
       </ul>
 
       <h2>Your part</h2>

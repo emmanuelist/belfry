@@ -187,7 +187,7 @@ export function Home({ demo, watches }: { demo: DemoState; watches: WatchSummary
         <ul className={s.limits}>
           <li>
             <b>The relay, for delivery.</b> It re-reads pages and sends the pings. A wrong ping would show: every ping
-            names its block and transaction, and you can open both, and the page itself, on the chain&rsquo;s own explorers.
+            names the block and transaction behind it (or the blocks a change happened between), and you can open them, and the page itself, on the chain&rsquo;s own explorers.
           </li>
           <li>
             <b>Your watches are public.</b> They live in the{" "}
