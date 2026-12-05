@@ -8,6 +8,9 @@ session has to re-derive it or trust training data. Read before touching an inte
 | Onyx (Test17) | Gno testnet, mainnet line, **submission target** | `onyx-1` | RPC `https://rpc.onyx.testnets.gno.land:443` · indexer `https://indexer.onyx.testnets.gno.land/graphql/query` · gnoweb `https://onyx.testnets.gno.land` | gnoscan.io, faucet.gno.land (hCaptcha, 100/200/300 GNOT) | docs networks page + queries, 2026-12-04 |
 | Mainnet | Gno L1 | `gnoland-1` (since 2026-09-12) | RPC `https://rpc.gno.land:443` · indexer `https://indexer.gno.land/graphql/query` · gnoweb `https://gno.land` | gnockpit.gno.land, status.gno.land | queries 2026-12-04 |
 
+| Vercel project `belfry` | Hosting (team `emmanuel-pauls-projects`, **Hobby**) | prj_dxIHSeLSi6cGfixcqJ4EytTSKSn8 | production https://belfry-sandy.vercel.app | `vercel ls belfry`, `vercel daemons inspect relay` | 2026-12-05 |
+| Neon `belfry-db` | Postgres, free plan `free_v3`, via Vercel Marketplace | — | `DATABASE_URL` (+ `POSTGRES_*`, `PG*`) in Vercel env; local copy in `.env.local` via `vercel env pull` | Neon console via Vercel | 2026-12-05 |
+
 ## Chain calls we use
 | Call | Exact form | Notes | Verified |
 |---|---|---|---|
@@ -35,8 +38,11 @@ session has to re-derive it or trust training data. Read before touching an inte
 | Telegram Bot API | HTTPS, no SDK | `getMe`, `getUpdates`, `sendMessage {chat_id, text, disable_web_page_preview}` | live calls 2026-12-04 |
 | @gnolang/gno-js-client / tm2-js-client | 4.0.0 available (not yet installed) | — | npm 2026-12-04 |
 | @adena-wallet/sdk | 0.1.3 available (not yet installed) | — | npm 2026-12-04 |
+| @neondatabase/serverless | 1.2.2 (relay) | ``neon(DATABASE_URL)`` → tagged template ``sql`…` `` returning row objects | relay/node_modules/@neondatabase/serverless/index.d.ts:595 |
 
 ## Traps
+- **Daemon quota (Hobby):** 420 GB-hours provisioned memory and 5 Active CPU-hours per month; one 1 GiB instance runs out in ~17.5 days and all daemons stop until the 1st. The relay is held at 0 instances by a scaling override; `vercel daemons scale relay --reset` restores the configured 1. Overrides win over `vercel.json`.
+- **Daemons run only for production deployments**; previews don't start them. The daemon has no `HOSTNAME` env, so instance ids need another source.
 - **Onyx RPC and indexer reset connections** (`ECONNRESET`, 2 of 3 relay runs on 2026-12-04). Every call needs retry with backoff, or the relay dies mid-change (E-002 log; first run crashed).
 - **Rendered pages contain volatile values**: block heights, time-derived amounts, countdowns. 5 of the 25 busiest onyx realms changed every sample with no tx (E-003). Diff only after a tx touches the realm, and mask volatile tokens learned from no-tx samples.
 - **Historical `vm/qrender` is unreliable**: `height=1000` errors, `height=1500000` returned the latest page. Keep our own snapshots.
@@ -51,5 +57,7 @@ session has to re-derive it or trust training data. Read before touching an inte
 ## Environment
 | Var | Purpose | Where to get it |
 |---|---|---|
-| TELEGRAM_BOT_TOKEN | Bot that sends pings | @BotFather (`/newbot`); the user's test bot is @realmwatch_test_bot |
+| DATABASE_URL | Neon Postgres for the relay and web app | provisioned by the Neon integration; `vercel env pull` |
+| GNO_RPC | Relay's chain RPC (defaults to onyx) | docs/CONTEXT.md platforms |
+| TELEGRAM_BOT_TOKEN | Bot that sends pings (not yet set in Vercel) | @BotFather (`/newbot`); the user's test bot is @realmwatch_test_bot |
 | (local only) gnokey home | Testnet keys `deployer` (g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a) and `actor` (g1qm9x5kr0w7ujckwxhyfhs46wlwrna09sux0tra) | `~/.local/gno-keys/gnome`, outside the repo; recovery phrases there too |

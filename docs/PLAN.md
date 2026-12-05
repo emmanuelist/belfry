@@ -18,7 +18,7 @@ Deadline source: https://dorahacks.io/hackathon/gnome-tavern/detail (captured in
 - [x] Repo rigged: rules, docs, clock, CI, starter app passing its first-screen audit — commit "chore: foundation"
 - [x] `gno/r/belfry` v0 (Watch / Unwatch / Link / Render / WatchesAfter) with tests, live on onyx — E-004
 - [x] GitHub repo (private until 2026-12-16, D-005) + Vercel production deploy — E-005
-- [ ] Relay host and store decided with a spike — done when a hello-world worker runs on the chosen host and writes/reads the chosen store (DECISIONS entry)
+- [x] Relay host and store decided with a spike — D-006, E-006
 - [ ] Design direction locked — done when three concepts from the product's world are screenshotted beside references in `internal/design/bar/` and one is chosen (DECISIONS entry)
 
 ### M1 · Walking skeleton

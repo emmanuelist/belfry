@@ -24,3 +24,10 @@ Append-only. To change a decision, add a new entry that supersedes it.
 ## D-005 · Repo private until 2026-12-16; hosting on the user's Vercel account, free tiers only · 2026-12-05 · accepted
 **Decision:** GitHub repo `emmanuelist/belfry`, private while building, made public on 2026-12-16 before submitting (the rules require a public repo). Web app, relay and store on the user's Vercel account (team `emmanuel-pauls-projects`), free tiers only; ask before anything that can cost money.
 **Evidence:** the user's answers, 2026-12-05.
+
+## D-006 · Relay on a Vercel Daemon, state in Neon Postgres (free) · 2026-12-05 · accepted
+**Context:** The relay is a continuous loop with no inbound traffic; it must stay up through judging (2026-12-18 → 21). The team is on Vercel Hobby.
+**Decision:** One 1 GiB instance of the `relay` daemon in iad1 (Vercel Daemons, public beta), declared in `vercel.json`, built from `relay/Dockerfile`. State (snapshots, cursor, Telegram links, delivery log) in Neon Postgres, free plan `free_v3`, provisioned through the Vercel Marketplace as `belfry-db`.
+**Constraint:** Hobby's daemon quota is 420 GB-hours of provisioned memory per month (5 Active CPU-hours). One 1 GiB instance lasts ~17.5 days, then daemons stop until the 1st (UTC). Plan: keep the relay at 0 instances (`vercel daemons scale relay iad1=0`, an override) until M1 needs it, start it for good by 2026-12-08, which covers judging and runs out around 2026-12-25; the quota resets 2027-01-01. Running past that for the retention prize needs Pro or another host: the user's call, by M4.
+**Alternatives:** Vercel Functions on a schedule (Hobby schedules are too coarse for seconds-level pings); hosts outside Vercel (outside the approved free-tier scope); Upstash Redis (the web app needs per-address queries over the delivery log, which suit SQL).
+**Evidence:** E-006.

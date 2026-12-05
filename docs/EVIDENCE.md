@@ -16,6 +16,7 @@ against live state before anything is published.
 
 | E-004 | 2026-12-04 | `belfry` realm v0 live on onyx: a Watch tx from a second address is stored, listed by the realm's Render and returned by `WatchesAfter` for the relay; 6 realm tests (incl. failure paths) pass | addpkg tx `DhBfufU2PUZF3WsGAgQAzoRrSXfuNvQFghUtz1FnE6c=` (h1630189, live ~35 s later) · Watch tx `A1ikulXF1nbQrgXyjyaTtIlBhDDQsw+EbjlPhBruKRE=` (h1630203) · `docs/evidence/E-004-*.json`, `E-004-belfry-render.md` · `npm run gno:test` | realm v0 commit |
 | E-005 | 2026-12-05 | Web app in production on Vercel: the public URL serves the thesis in server-rendered HTML; CI green (web gate + gno tests) | https://belfry-sandy.vercel.app (HTTP 200, thesis in HTML) · CI run 47452123079 | realm v0 commit |
+| E-006 | 2026-12-05 | The relay runs as a Vercel daemon in production, reaches the onyx RPC and writes to Neon: heartbeat row upserted every minute from 00:15:04 to 00:21:41 UTC with the onyx height advancing | `docs/evidence/E-006-heartbeat.json` · `vercel daemons inspect relay` (image daemon.relay@sha256:dd6a6198…) | relay hello-world commit |
 
 ### E-002 relay log
 ~~~text
