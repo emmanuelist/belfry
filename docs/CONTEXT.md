@@ -20,6 +20,7 @@ session has to re-derive it or trust training data. Read before touching an inte
 | Call a function read-only | `vm/qeval` with data `gno.land/r/sys/users.ResolveName("belfry")` | Returns Go-quoted typed values: `("…" string)`, `(true bool)`, `(1 int)`; strings escape `\t`/`\n` (parsed by `parseGnoValue` in relay/src/core/ping.ts) | 2026-12-05 |
 | Chain height | `GET /status` → `result.sync_info.latest_block_height` | Onyx blocks ~3–4 s apart in the samples | 2026-12-04 |
 | Tx by hash | `GET /tx?hash=0x<hex of the base64 hash>` | Used for evidence captures | 2026-12-04 |
+| Tx on gnoscan | `https://gnoscan.io/transactions/details?txhash=<base64 url-encoded, or hex>&chainId=onyx-1` | Both forms show block, func and fee (checked with E-008 and E-009 txs) | 2026-12-05 |
 | Indexer | GraphQL `getTransactions(where:{ block_height:{gt:N}, messages:{ value:{ MsgCall:{ pkg_path:{ eq:"…" } } } } }, limit)` with fragment `... on MsgCall { caller func pkg_path args }`; also `getBlocks`, `latestBlockHeight`, and GraphQL **subscriptions** `getTransactions` / `getBlocks` | Filters direct MsgCalls only; MsgRun and cross-realm effects need a sweep | 2026-12-04 |
 | Deploy | `gnokey maketx addpkg -pkgdir . -pkgpath gno.land/r/<addr>/<name> -gas-fee 1000000ugnot -gas-wanted 20000000 -max-deposit 10000000ugnot -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>` | ~4.4M gas for a small realm | E-001 |
 | Call | `gnokey maketx call -pkgpath … -func Post -args "…" -gas-fee 1000000ugnot -gas-wanted 5000000 -chainid onyx-1 -remote … <key>` | | E-002 |
@@ -37,7 +38,7 @@ session has to re-derive it or trust training data. Read before touching an inte
 |---|---|---|---|
 | Telegram Bot API | HTTPS, no SDK | `getMe`, `getUpdates`, `sendMessage {chat_id, text, disable_web_page_preview}` | live calls 2026-12-04 |
 | @gnolang/gno-js-client / tm2-js-client | 4.0.0 available (not yet installed) | — | npm 2026-12-04 |
-| @adena-wallet/sdk | 0.1.3 available (not yet installed) | — | npm 2026-12-04 |
+| Adena extension (window.adena) | 1.23.1 (Chrome Web Store id oefglhbffgfkcpboeackfgdagmlnihnh) | `AddEstablish(name, chainId?)`, `GetNetwork`, `SwitchNetwork("onyx-1")`, `AddNetwork`, `GetAccount`, `DoContract({messages:[{type:"/vm.m_call", value:{caller,send,max_deposit,pkg_path,func,args}}], gasFee, gasWanted, networkInfo})` | types from @adena-wallet/sdk 0.1.3 `bin/index.d.ts` (not installed); behaviour from live calls 2026-12-05, see Traps |
 | @neondatabase/serverless | 1.2.2 (relay) | ``neon(DATABASE_URL)`` → tagged template ``sql`…` `` returning row objects | relay/node_modules/@neondatabase/serverless/index.d.ts:595 |
 
 ## Traps
@@ -58,6 +59,12 @@ session has to re-derive it or trust training data. Read before touching an inte
 - **Only one Telegram `getUpdates` consumer per bot.** Stop the local relay before scaling the daemon up. A restarted local relay can also fail on `:8080` EADDRINUSE while the old one finishes its 25 s long-poll.
 - **Daemon image (`node:26-slim`) has no `/etc/ssl/certs`**: OpenSSL logs a warning at start; Node's bundled CAs still serve HTTPS (Telegram, onyx, Neon all reached, E-008).
 - **`vercel logs daemon` is not a source**: use `vercel logs runtime --query 'source:daemon' --since 10m`.
+- **Adena 1.23.1 `DoContract` does not return the SDK's `BroadcastTxCommitResult`.** It returns `{status:"success", type:"TRANSACTION_SUCCESS", data:{error, data, Log, hash}}`, with the hash in **hex** (the indexer and gnokey use base64) and **no height**. Read either shape (src/lib/adena.ts).
+- **Adena `AddEstablish` on a site that is already connected** returns `status:"failure", type:"ALREADY_CONNECTED"`. That is a connection, not an error. Connections are per hostname (localhost and the Vercel URL each need one).
+- **Adena can't open its approval windows in headless Chromium**: `AddEstablish` returns `UNEXPECTED_ERROR` (code 9000) and no popup appears. Run the scripted browser headed. A locked wallet also fails; unlock through `chrome-extension://<id>/popup.html` first.
+- **Adena's approval popup shows arguments reversed** (`yrfleb/...` for `.../belfry`; a hash appears backwards) because of its right-to-left truncation. Don't compare popup text with the signed value.
+- **A read right after a commit can hit an RPC node one block behind**: `LinkedHash` returned the old value for ~1–3 s after `DoContract` returned. Re-read for a few seconds before reporting a mismatch.
+- **Adena's onboarding requires ticking "I agree to the Terms of Use"**: the user does that step themselves (2026-12-05), never the script.
 - **ESLint 10 with eslint-config-next 16.5 plugins** declaring peer ≤9: `npm ls` shows "invalid" but lint runs clean.
 
 ## Environment

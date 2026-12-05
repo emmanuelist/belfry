@@ -26,8 +26,8 @@ Deadline source: https://dorahacks.io/hackathon/gnome-tavern/detail (captured in
 - [x] Shared core (render read, token-level masking, line diff) in relay/src/core, 14 tests in CI — used by both the web app and the relay, with tests for noise-only, real change, removed lines, empty render, RPC error
 - [x] Relay v1 (E-008, ca67c67): reads watches from the `belfry` realm, follows the indexer for watched realms, re-renders, diffs, sends Telegram citing block + tx; persisted cursor, snapshots and delivery log in Neon; retries with backoff; no double-send across restart. Done when a Post on bellspike yields one Telegram message from the deployed daemon, logged in Neon
 - [ ] Relay running continuously from 2026-12-08 (clear the scale override, D-006)
-- [ ] Telegram link flow: the site issues a one-time code, the bot receives it, the realm's `Link` commits its sha256; an unlinked chat gets nothing. Done when a linked chat receives a ping for a watch made from the site
-- [ ] Watch from the site with Adena: sign a `Watch` tx on onyx, read the realm back before showing success. Done when a watch made from the deployed site appears in the realm's Render
+- [ ] Telegram link flow (site + realm + bot built; signing and read-back verified E-009; a site-linked chat receiving a ping still to verify, needs a Telegram client): the site issues a one-time code, the bot receives it, the realm's `Link` commits its sha256; an unlinked chat gets nothing. Done when a linked chat receives a ping for a watch made from the site
+- [x] Watch from the site with Adena (E-009, e85231f): sign a `Watch` tx on onyx, read the realm back before showing success. Done when a watch made from the deployed site appears in the realm's Render
 - [ ] Signature component: the delivered ping (realm page, block, tx, caller, changed lines) rendered from a real delivery in Neon, three variants, the strongest kept
 
 ### M2 · Core claim

@@ -1,0 +1,62 @@
+{
+  "captured_at": "2026-12-05T07:07:16.251Z",
+  "source": "onyx indexer getTransactions, MsgCall to the belfry realm after block 1637370",
+  "calls": [
+    {
+      "hash": "zj+UCee3aPp46Ph6YOMEJS50+h7r4dTm3EHlZF9iWls=",
+      "height": 1637383,
+      "caller": "g1ela4zw7ngt5gd99zf26pkduqcfqcce6dxz32mx",
+      "func": "Watch",
+      "args": [
+        "gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/bellspike",
+        "Notices"
+      ]
+    },
+    {
+      "hash": "swsqTb0GCNRO5jHgF1hzEIp3ZKuCjLWVBhNNhMMGvOI=",
+      "height": 1637385,
+      "caller": "g1ela4zw7ngt5gd99zf26pkduqcfqcce6dxz32mx",
+      "func": "Link",
+      "args": [
+        "36fa74a14389e2ee59b0b33d2766d282d11e8bcf0abb19afd3f82bee094372d6"
+      ]
+    },
+    {
+      "hash": "FmAF1jIeGm4ezHtidTGYbt7RnuigcXBhctzjuGIZilc=",
+      "height": 1637414,
+      "caller": "g1ela4zw7ngt5gd99zf26pkduqcfqcce6dxz32mx",
+      "func": "Link",
+      "args": [
+        "47850a6c0963b23b196b3e7e2ddb3e6d2b96a906bea94301277003f26667c907"
+      ]
+    },
+    {
+      "hash": "bMAqmPTTLFEM8khrEOLj3jwED4XqqYuYif18oEL72q8=",
+      "height": 1637423,
+      "caller": "g1ela4zw7ngt5gd99zf26pkduqcfqcce6dxz32mx",
+      "func": "Link",
+      "args": [
+        "abababababababababababababababababababababababababababababababab"
+      ]
+    },
+    {
+      "hash": "kCqLHzTIjfhIikBCC0DS42+lFZdvW8RkqE/w1t+0FLY=",
+      "height": 1637465,
+      "caller": "g1ela4zw7ngt5gd99zf26pkduqcfqcce6dxz32mx",
+      "func": "Link",
+      "args": [
+        "502a20aa24dd203ca3fddc5bcb17d0600d6afb1017ab689f4dbe4557cefd7f5b"
+      ]
+    },
+    {
+      "hash": "+8omvNGOqIO6rVYGcXkR3u1XOHg7D7+jrEQwrKDGg9s=",
+      "height": 1637474,
+      "caller": "g1ela4zw7ngt5gd99zf26pkduqcfqcce6dxz32mx",
+      "func": "Watch",
+      "args": [
+        "gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/bellspike",
+        "Bell spike"
+      ]
+    }
+  ]
+}

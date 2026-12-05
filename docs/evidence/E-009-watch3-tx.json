@@ -1,0 +1,28 @@
+{
+  "jsonrpc": "2.0",
+  "id": "",
+  "result": {
+    "hash": "+8omvNGOqIO6rVYGcXkR3u1XOHg7D7+jrEQwrKDGg9s=",
+    "height": "1637474",
+    "index": 0,
+    "tx_result": {
+      "ResponseBase": {
+        "Error": null,
+        "Data": "KDMgaW50KQoK",
+        "Events": [
+          {
+            "@type": "/tm.StorageDepositEvent",
+            "bytes_delta": "5346",
+            "fee_delta": "534600ugnot",
+            "pkg_path": "gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belfry"
+          }
+        ],
+        "Log": "msg:0,success:true,log:,events:[]",
+        "Info": ""
+      },
+      "GasWanted": "9019474",
+      "GasUsed": "8200202"
+    },
+    "tx": "CscBCgovdm0ubV9jYWxsErgBCihnMWVsYTR6dzduZ3Q1Z2Q5OXpmMjZwa2R1cWNmcWNjZTZkeHozMm14Ijpnbm8ubGFuZC9yL2cxaGZrNHdreWp2Y3p4aGNjY2N2dHl2cmh0ZGRocXgycDVlc3Z3MGEvYmVsZnJ5KgVXYXRjaDI9Z25vLmxhbmQvci9nMWhmazR3a3lqdmN6eGhjY2NjdnR5dnJodGRkaHF4MnA1ZXN2dzBhL2JlbGxzcGlrZTIKQmVsbCBzcGlrZRIQCKSBzQgSCTkwMjB1Z25vdBp+CjoKEy90bS5QdWJLZXlTZWNwMjU2azESIwohAsdjdiFCKAXXKt2WpLQ50Wo7c+OqLxYP5WnxWfZ/8qbAEkDcM9D9wUWZP7WltBw411npxDPz0y60tiLohcSag3s8IQfb6TVNHyezMKMnHn02kcFSE99Sc4CEDrt4eVuMyUNZ"
+  }
+}
