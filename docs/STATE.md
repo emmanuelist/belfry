@@ -3,7 +3,7 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 
 **Thesis:** When a transaction changes any Gno.land realm page, Belfry sends you the lines that changed — and the realm doesn't have to do a thing.
 **Milestone:** M2 · Core claim (checkpoint 2026-12-13 09:46 UTC); M1 done 2026-12-05 · **Deadline:** 2026-12-18 01:00 UTC (internal target 2026-12-17 01:00 UTC)
-**Next action:** M2 item 2: watch belltower, ring it, and show the count line pings while height-only blocks ping nothing
+**Next action:** M2 item 3: the sweep pings indirect changes (a `bellrope` Pull must ping belltower watchers)
 **Blocked on:** nothing
 
 ## Works (verified this session)
@@ -21,20 +21,20 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 | Site basics and full homepage: mark and icons, OG image with the real slip, robots, sitemap, manifest, CSP and headers (Adena works under it), 404 and error pages, homepage sections with live values, /watches with Unwatch read back, draft privacy and terms | production checks; Unwatch #2 at 1638376; ui-audit no FAIL; 320–1920 no overflow | E-012, D-010 |
 | Watch and Link from the deployed site with Adena: realm read back before success; decline handled | demo wallet, watch 3 in the realm Render | E-009 |
 | A chat linked from the site receives a ping: Link via Adena, `/start <address>_<code>`, then a Post at block 1,641,247 arrived for watch #3 in ~5.5 s | user's Telegram Web, capture cropped to the bot chat | E-014 |
-| `belfry` realm v0: Watch/Unwatch/Link, Render directory, `WatchesAfter` for the relay; 6 tests incl. failure paths | `npm run gno:test`; Watch tx read back on onyx | E-004 |
+| A value beside a moving height still pings: Ring on belltower delivered with the count line only, 7.2 s after the block | Neon delivery row | E-016 |
+| `belfry` realm v0 (now v1, E-016): Watch/Unwatch/Link, Render directory, `WatchesAfter` for the relay; 6 tests incl. failure paths | `npm run gno:test`; Watch tx read back on onyx | E-004 |
 
 ## Deployed
 | What | Network or environment | Address / URL | Last checked |
 |---|---|---|---|
 | Spike realm (throwaway) | onyx-1 | gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/bellspike | 2026-12-04 |
 | Demo realms for M2: belltower, bellrope, bellfeed; package p/…/feed | onyx-1 | gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belltower (…/bellrope, …/bellfeed); gno.land/p/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/feed | 2026-12-05 |
-| Belfry realm v0 | onyx-1 | gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belfry | 2026-12-04 |
+| Belfry realm v1 (current; v0 retired, its 3 watches left behind) | onyx-1 | gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belfry/v1 | 2026-12-04 |
 | Web app (landing, D-007) | Vercel production | https://belfry-sandy.vercel.app | 2026-12-05 |
 | Relay v1 daemon | Vercel production, iad1 | daemon `relay` (@realmwatch_test_bot) — **scaled to 0 by override** after the E-008 run (D-006) | 2026-12-05 |
 | Neon Postgres `belfry-db` | free plan | `DATABASE_URL` | 2026-12-05 |
 
 ## Broken or unverified
-- Realm Render says "1 pages" (plural); fix in realm v1 (realms are immutable)
 - Indirect-change sweep pings nobody yet: v1 learns volatile tokens and logs indirect changes only (M2, D-002)
 - ui-audit timing lines can FAIL from this machine: its network has 0.4–0.9 s round trips. The server side is fixed (E-013: cold visits no longer wait for the chain; first paint 1.74 s here). Re-measure from a clean network (PageSpeed quota resets daily) before the UI pass closes
 - Privacy and terms are drafts; no contact line by the user's choice; footer gets the source link when the repo goes public (2026-12-16)

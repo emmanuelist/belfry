@@ -1,0 +1,20 @@
+[
+  {
+    watch_id: 1,
+    status: 'sent',
+    sent_at: 2026-12-05T11:40:02.402Z,
+    path: 'gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belltower',
+    block: '1641898',
+    tx_hash: 'hLpdY++C/ojcIeZ/cEmEynYWRTHKF3BysdYLS4i9sEc=',
+    added: [ 'Rings: 1 · read at block 1641899' ],
+    removed: [ 'Rings: 0 · read at block 1641888' ]
+  }
+]
+[
+  {
+    path: 'gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belltower',
+    height: '1641906',
+    volatile: 1,
+    updated_at: 2026-12-05T11:40:28.080Z
+  }
+]

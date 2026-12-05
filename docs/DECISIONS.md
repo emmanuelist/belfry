@@ -69,3 +69,8 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Decision:** The user chose not to publish a contact line. Supersedes the D-010 consequence "a contact line is still missing".
 **Consequences:** Nothing personal goes on the site. The pages stay drafts.
 
+## D-013 · Belfry realm v1 at a new path · 2026-12-05 · accepted
+**Context:** The v0 realm printed "1 pages", and deployed realms can't change.
+**Decision:** Deploy v1 at `…/belfry/v1` before the M2 demos and point the site and relay at it. The user agreed ("okay").
+**Consequences:** v0's three watches stay on v0; the demo wallet and `actor` watched again on v1. The relay drops its watch mirror when the realm path changes (ids restart at 1). Telegram links are keyed by address, so linked chats carry over without a new `/start`.
+
