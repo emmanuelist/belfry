@@ -54,6 +54,7 @@
 .stepBody p,
 .prose p {
   margin: 0;
+  max-width: 65ch;
   color: var(--color-text-muted);
 }
 .specimen {
@@ -122,7 +123,7 @@
   gap: 1rem;
   margin: 0;
   padding: 0;
-  max-width: 44rem;
+  max-width: 65ch;
   list-style: none;
   color: var(--color-text-muted);
 }
@@ -131,7 +132,7 @@
 .manage a { color: var(--color-text); }
 .limits a:hover,
 .manage a:hover { color: var(--color-lit); }
-.manage { margin: 0; max-width: 44rem; font-size: var(--text-small); color: var(--color-text-faint); }
+.manage { margin: 0; max-width: 65ch; font-size: var(--text-small); color: var(--color-text-faint); }
 
 /* Desktop: the heading holds the left column, the content reads in the right. */
 @media (min-width: 64rem) {

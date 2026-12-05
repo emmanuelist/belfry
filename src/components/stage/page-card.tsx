@@ -99,14 +99,31 @@ export function PageCard({
         ) : (
           lines.map((l, i) => {
             const isLit = lit.has(l.trimEnd());
+            const md = plainLine(l);
+            if (md.rule && !isLit) return <hr key={i} className={s.mdRule} />;
             // The first masked line stays pinned while the page scrolls: the ignored noise and the
             // lit change are on screen together.
             const pin = !isLit && i === firstMasked;
-            const cls = isLit ? `${s.rang} ${slamKey ? s.slam : ""}` : pin ? s.pinned : l.startsWith("## ") ? s.mdH2 : l.startsWith("# ") ? s.mdH1 : "";
-            return (
-              <div key={isLit ? `lit-${slamKey}-${i}` : i} className={cls}>
-                {isLit ? "+ " : ""}
-                {l.trim() === "" ? " " : <Line line={l} volatile={volatile} flick={flick} />}
+            const cls = isLit
+              ? `${s.rang} ${slamKey ? s.slam : ""}`
+              : pin
+                ? s.pinned
+                : md.heading === 1
+                  ? s.mdH1
+                  : md.heading
+                    ? s.mdH2
+                    : "";
+            const body = l.trim() === "" ? " " : <Line line={l} volatile={volatile} flick={flick} />;
+            return isLit ? (
+              <div key={`lit-${slamKey}-${i}`} className={cls}>
+                <span className={s.sign} aria-label="added">
+                  +
+                </span>
+                <span>{body}</span>
+              </div>
+            ) : (
+              <div key={i} className={cls}>
+                {body}
               </div>
             );
           })

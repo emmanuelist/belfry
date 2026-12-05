@@ -3,6 +3,7 @@
 // written by hand except the words around the values.
 
 import Link from "next/link";
+import { plainText } from "@core/md";
 import { maskLine } from "@core/diff";
 import { BELFRY_REALM, DEMO_LIVE_AT, DEMO_PAGE, gnoscanTx, gnowebUrl } from "@core/onyx";
 import type { DemoState } from "@/lib/demo";
@@ -106,7 +107,7 @@ export function Home({ demo, watches }: { demo: DemoState; watches: WatchSummary
               </p>
               {delivery ? (
                 <p className={s.specimen}>
-                  <span className={s.lit}>+ {delivery.added[0] ?? ""}</span>
+                  <span className={s.lit}>+ {plainText(delivery.added[0] ?? "")}</span>
                   <span className={s.note}>
                     block {fmt(delivery.block)}
                     {secs ? `, sent ${secs} s after it` : ""}

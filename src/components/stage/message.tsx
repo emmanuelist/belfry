@@ -21,7 +21,7 @@ export type PingView =
 const fmt = (n: number) => new Intl.NumberFormat("en-US").format(n);
 const short = (h: string) => (h.length > 16 ? `${h.slice(0, 8)}…${h.slice(-6)}` : h);
 const who = (a: string | null | undefined) => (a ? `${a.slice(0, 8)}…${a.slice(-4)}` : "");
-const clock = (iso: string) =>
+export const clock = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" }).format(new Date(iso));
 
 /** Seconds from the block to Telegram accepting the message, one decimal; null when unknown. */
@@ -50,11 +50,11 @@ function fields(v: NonNullable<PingView>) {
 
 const MAX_LINES = 6;
 
-export function Message({ page, view, arriveKey, stampKey }: { page: string; view: PingView; arriveKey: number; stampKey: number }) {
+export function Message({ id, page, view, arriveKey, stampKey }: { id?: string; page: string; view: PingView; arriveKey: number; stampKey: number }) {
   const name = page.split("/").pop();
   if (!view) {
     return (
-      <div className={`${s.slip} ${s.slipEmpty}`} aria-live="polite">
+      <div id={id} className={`${s.slip} ${s.slipEmpty}`} aria-live="polite">
         <div className={s.slipHead}>
           <span>Belfry telegram</span>
         </div>
@@ -79,7 +79,7 @@ export function Message({ page, view, arriveKey, stampKey }: { page: string; vie
     );
 
   return (
-    <article key={arriveKey} className={`${s.slip} ${arriveKey ? s.arrive : ""}`} aria-live="polite">
+    <article id={id} key={arriveKey} className={`${s.slip} ${arriveKey ? s.arrive : ""}`} aria-live="polite">
       <header className={s.slipHead}>
         <span>Belfry telegram</span>
         {status}

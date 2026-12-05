@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode, type SubmitEv
 import { changed, diffLines, learnVolatile, onlyNumbersMoved } from "@core/diff";
 import { ChainError, DEMO_LIVE_AT, DEMO_PAGE, parsePagePath, type RealmCall } from "@core/onyx";
 import type { DemoState } from "@/lib/demo";
-import { caption, Message, type FromTx, type PingView } from "./message";
+import { caption, clock, lag, Message, type FromTx, type PingView } from "./message";
 import type { Delivered } from "@/lib/deliveries";
 import { Wordmark } from "@/components/brand/mark";
 import { Odometer } from "./odometer";
@@ -492,6 +492,9 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
   };
 
   const isDemo = page === DEMO_PAGE;
+  // The relay's last real delivery, read on the server: the first screen's proof on a phone.
+  const proofSecs = firstDelivered ? lag(firstDelivered) : null;
+  const proof = firstDelivered && proofSecs ? { at: firstDelivered.sentAt, secs: proofSecs, block: firstDelivered.block } : null;
   const quiet = Math.max(0, height - (first?.liveAt ?? DEMO_LIVE_AT) - calls.length);
 
   return (
@@ -523,6 +526,16 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
       <div className={s.grid}>
         <section className={s.hero}>
           <h1 className={s.h1}>{heading}</h1>
+          {proof ? (
+            <a className={s.proof} href="#ping">
+              <span className={s.proofDot} aria-hidden="true" />
+              <span>
+                Last ping received <time dateTime={proof.at}>{clock(proof.at)}</time> UTC, <b>{proof.secs}{"\u00a0"}s</b> after block{" "}
+                {fmt(proof.block)}
+              </span>
+              <span className={s.proofGo} aria-hidden="true">↓</span>
+            </a>
+          ) : null}
           <p className={s.lede}>{lede}</p>
         </section>
 
@@ -562,7 +575,7 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
         <div className={s.col}>
           <PageCard page={page} render={render} volatile={volatile} lit={lit} slamKey={slamKey} flick={flick} status={status} />
           <div className={s.caption} data-kind={view?.kind ?? "none"}>{caption(view)}</div>
-          <Message page={page} view={view} arriveKey={arriveKey} stampKey={stampKey} />
+          <Message id="ping" page={page} view={view} arriveKey={arriveKey} stampKey={stampKey} />
         </div>
 
         <div className={`${s.traceArea} ${s.trace}`}>

@@ -123,7 +123,7 @@
   grid-template-areas: "hero" "trace" "form" "col";
   gap: 1.5rem;
   /* the phone scene is ~100vw tall; the headline starts over its faded foot */
-  padding: calc(100vw - 7rem) 1rem 1.5rem;
+  padding: min(100vw - 7rem, 36svh) 1rem 1.5rem;
 }
 .hero { grid-area: hero; }
 .formArea { grid-area: form; }
@@ -150,6 +150,34 @@
   color: var(--color-text-muted);
   text-wrap: pretty;
 }
+
+/* the relay's last real delivery, under the claim: the proof is on the phone's first screen */
+.proof {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  margin-top: 1rem;
+  padding: 0.625rem 0;
+  min-height: 44px;
+  border-block: 1px solid var(--color-divider);
+  font: 400 var(--text-small) / 1.45 var(--font-mono);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+.proof b { color: var(--color-patina); font-weight: 600; }
+.proof time { color: var(--color-text); }
+.proofDot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-patina);
+  transform: translateY(-0.05em);
+}
+.slip { scroll-margin-top: 1rem; }
+.proofGo { margin-left: auto; color: var(--color-text-faint); }
+.proof:hover .proofGo,
+.proof:focus-visible .proofGo { color: var(--color-lit); }
 
 /* ---------- form ---------- */
 .form {
@@ -603,6 +631,8 @@
 
 /* ---------- 64rem+: the scene goes behind the composition ---------- */
 @media (min-width: 64rem) {
+  /* the slip itself sits beside the claim here */
+  .proof { display: none; }
   .scene { inset: 0; }
   .scene img {
     height: 100%;
