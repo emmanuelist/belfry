@@ -45,7 +45,10 @@ export async function readPage(page: string, liveAt: number): Promise<PageRead> 
 
 export async function readDemo(): Promise<DemoState> {
   "use cache";
-  cacheLife("minutes");
+  // Refresh at most once a minute, but keep serving the last read for up to 30 days while a fresh
+  // one renders in the background: a fresh read waits for a new block (up to ~12 s), and a visitor
+  // after a quiet hour must not wait for it. The browser goes live within a second either way.
+  cacheLife({ stale: 60, revalidate: 60, expire: 60 * 60 * 24 * 30 });
   try {
     const [read, delivery] = await Promise.all([readPage(DEMO_PAGE, DEMO_LIVE_AT), lastDelivery(DEMO_PAGE).catch(() => null)]);
     return { ok: true, read, delivery };

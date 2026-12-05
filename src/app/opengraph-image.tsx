@@ -22,7 +22,7 @@ const LIT_WORDS = "the lines that changed";
 
 async function delivery(): Promise<Delivered | null> {
   "use cache";
-  cacheLife("hours");
+  cacheLife({ stale: 3600, revalidate: 3600, expire: 60 * 60 * 24 * 30 });
   return lastDelivery(DEMO_PAGE).catch(() => null);
 }
 

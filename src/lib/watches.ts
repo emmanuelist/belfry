@@ -42,7 +42,8 @@ export type WatchSummary =
 /** The homepage's directory: cached about a minute, like the stage's read. */
 export async function readWatchSummary(): Promise<WatchSummary> {
   "use cache";
-  cacheLife("minutes");
+  // As the stage's read (src/lib/demo.ts): refresh in the background, never make a visitor wait.
+  cacheLife({ stale: 60, revalidate: 60, expire: 60 * 60 * 24 * 30 });
   const readAt = new Date().toISOString();
   try {
     const all = await allWatches();
