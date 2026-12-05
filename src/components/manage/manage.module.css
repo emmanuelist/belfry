@@ -39,3 +39,29 @@
 .empty { font-size: var(--text-body); }
 .error { margin: 0; color: var(--color-danger) !important; font-size: var(--text-small); }
 .error a { color: var(--color-danger) !important; }
+.lookup { display: grid; gap: 0.375rem; width: 100%; max-width: 32rem; margin-top: 1.25rem; }
+.lookupLabel { font-size: var(--text-small); color: var(--color-text-muted); }
+.lookupRow { display: flex; gap: 0.5rem; }
+.lookupInput {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--color-divider);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text);
+  font: 400 var(--text-small) var(--font-mono);
+}
+.lookupInput:focus-visible { outline: 2px solid var(--color-lit); outline-offset: 2px; }
+.textButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.textButton:hover { color: var(--color-lit); }
