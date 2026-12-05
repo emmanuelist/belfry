@@ -80,7 +80,7 @@ export function Trace({ liveAt, height, calls }: { liveAt: number; height: numbe
         const pct = (g.x / W) * 100;
         const align = pct < 12 ? "" : pct > 70 && last ? s.pegEnd : s.pegMid;
         const nums = g.nums.map((n) => `#${n}`).join(" ");
-        const rest = `${last && c.args[0] ? ` · ${c.args[0]}` : ""} · block ${fmt(c.height)}`;
+        const rest = ` · block ${fmt(c.height)}`;
         return (
           <span
             key={c.hash}

@@ -1,5 +1,6 @@
 import { gnoscanTx, gnowebUrl, type RealmCall } from "@core/onyx";
 import type { Delivered } from "@/lib/deliveries";
+import { plainText } from "@core/md";
 import s from "./stage.module.css";
 
 // The signature component: the ping a watcher receives, drawn as a telegram slip (chosen from
@@ -103,7 +104,7 @@ export function Message({ page, view, arriveKey, stampKey }: { page: string; vie
         <ul className={s.slipLines}>
           {lines.slice(0, MAX_LINES).map(([sign, l], i) => (
             <li key={i} className={sign === "+" ? s.slipAdd : s.slipDel}>
-              <span aria-label={sign === "+" ? "added" : "removed"}>{sign}</span> {sign === "+" ? <mark>{l}</mark> : l}
+              <span aria-label={sign === "+" ? "added" : "removed"}>{sign}</span> {sign === "+" ? <mark>{plainText(l)}</mark> : plainText(l)}
             </li>
           ))}
           {lines.length > MAX_LINES ? <li className={s.slipMore}>and {lines.length - MAX_LINES} more lines</li> : null}

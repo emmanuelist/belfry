@@ -133,7 +133,7 @@ test("a real change pings once with block and tx; running again does not double-
   assert.equal(await tick(w.deps), 110);
   assert.equal(w.sent.length, 1);
   assert.match(w.sent[0].text, /block 108 · tx HASH108/);
-  assert.match(w.sent[0].text, /^\+ - #2 b$/m);
+  assert.match(w.sent[0].text, /^\+ • #2 b$/m);
   assert.doesNotMatch(w.sent[0].text, /Current height/);
   assert.equal(w.changes.length, 1);
   // A restart before the cursor was saved replays the same range: the delivery key stops a repeat.
@@ -230,7 +230,7 @@ test("sweep: a change with no call to the page's realm pings once, citing the on
   assert.match(text, new RegExp(`found by re-reading the page: no call to this realm in blocks ${from + 1}–140`));
   assert.match(text, /block 135 · tx ROPE135/);
   assert.match(text, /Pull\(\) on \/r\/g1x\/bellrope by g1qm9/);
-  assert.match(text, /^\+ - #2 from the rope$/m);
+  assert.match(text, /^\+ • #2 from the rope$/m);
   assert.equal(w.changes.at(-1)!.tx_hash, "ROPE135");
   // The snapshot moved on: the next sweep sends nothing.
   w.chain.height = w.chain.indexed = 141;
@@ -268,8 +268,8 @@ test("sweep: a number moved by another realm's transaction still pings", async (
   w.chain.render = page(140, ["balance 7"]);
   w.chain.txs = [ropeTx(139)];
   assert.equal(await sweep(w.deps), 1);
-  assert.match(w.sent[0].text, /^\+ - balance 7$/m);
-  assert.match(w.sent[0].text, /^− - balance 5$/m);
+  assert.match(w.sent[0].text, /^\+ • balance 7$/m);
+  assert.match(w.sent[0].text, /^− • balance 5$/m);
   assert.equal(w.snaps.get(PAGE)!.volatile.length, 1, "nothing new was learned");
 });
 
@@ -301,7 +301,7 @@ test("feed: a whole-page watch gets the new item by name; a section watch keeps 
   assert.ok(whole, "the whole-page watch names the item");
   assert.match(whole!.text, /^\+ item #2: Lost goat — near the mill\tby the well$/m);
   assert.doesNotMatch(whole!.text, /item #1/, "items before the last read are not repeated");
-  assert.ok(section && /^\+ - #2 Lost goat$/m.test(section.text));
+  assert.ok(section && /^\+ • #2 Lost goat$/m.test(section.text));
   assert.equal(w.state.get(`feed:${PAGE}`), "2");
 });
 
@@ -315,7 +315,7 @@ test("feed: a realm without FeedSince, or a failed read, falls back to page line
     w.chain.calls = [call(149)];
     await tick(w.deps);
     assert.equal(w.sent.length, 1, err);
-    assert.match(w.sent[0].text, /^\+ - #2 b$/m, err);
+    assert.match(w.sent[0].text, /^\+ • #2 b$/m, err);
   }
 });
 

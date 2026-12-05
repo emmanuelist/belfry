@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { volatileTokenIndexes, type Volatile } from "@core/diff";
+import { plainLine } from "@core/md";
 import { Odometer } from "./odometer";
 import s from "./stage.module.css";
 
@@ -11,7 +12,16 @@ const DIGIT_RUNS = /(\d+)/;
 
 function Line({ line, volatile, flick }: { line: string; volatile: Volatile; flick: boolean }) {
   const idx = volatileTokenIndexes(line, volatile);
-  if (idx.size === 0) return <>{line}</>;
+  if (idx.size === 0) {
+    // Display only: link syntax shows its label, escapes resolve, a list marker becomes a bullet.
+    const p = plainLine(line);
+    return (
+      <>
+        {p.bullet ? <span className={s.bullet} aria-hidden="true">•</span> : null}
+        {p.text}
+      </>
+    );
+  }
   let n = -1;
   return (
     <span className={s.noise}>
@@ -48,6 +58,10 @@ export function PageCard({
   const prefix = page.slice(0, page.length - name.length);
   const short = prefix.length > 28 ? `${prefix.slice(0, 17)}…${prefix.slice(-8)}` : prefix;
   const body = useRef<HTMLDivElement>(null);
+  // A different page starts at its top, not at the previous page's scroll offset.
+  useEffect(() => {
+    if (body.current) body.current.scrollTop = 0;
+  }, [page]);
   // Long pages scroll inside the card; keep the lit change in view (newest lit line last).
   useEffect(() => {
     const box = body.current;

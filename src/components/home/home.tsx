@@ -203,8 +203,9 @@ export function Home({ demo, watches }: { demo: DemoState; watches: WatchSummary
             , where anyone can read which address watches which page. Your Telegram chat stays off chain.
           </li>
           <li>
-            <b>Direct calls ring today.</b> A change made by a call to the watched realm is sent. A change caused by a
-            call to a different realm is detected and logged, not yet sent.
+            <b>How fast it rings.</b> A change made by a call to the watched realm is sent seconds after its block. A
+            change made another way, such as a call to a different realm, is found when Belfry re-reads the page,
+            about once a minute; that ping names the blocks it happened in, and the transaction when there was only one.
           </li>
           <li>
             <b>Testnet.</b> Belfry runs on onyx-1, and every fee is paid in test GNOT, which has no value. Each address can hold up to 25

@@ -2,6 +2,7 @@
 // watcher receives, the realm's watch list, Gno-formatted values, and the Telegram link payload.
 
 import type { LineDiff } from "./diff.ts";
+import { plainText } from "./md.ts";
 import type { ChainTx, RealmCall } from "./onyx.ts";
 
 /* ---------------- sections ---------------- */
@@ -68,7 +69,7 @@ export function pingText(p: Ping): string {
   if (p.calls.length > 1) proof.push(`(+${p.calls.length - 1} earlier call${p.calls.length > 2 ? "s" : ""} since the last ping)`);
   const lines = p.items?.length
     ? p.items.map((i) => `+ item #${i.id}: ${clip(i.title + (i.body ? ` — ${i.body}` : ""))}`)
-    : [...p.diff.added.map((l) => `+ ${clip(l)}`), ...p.diff.removed.map((l) => `− ${clip(l)}`)];
+    : [...p.diff.added.map((l) => `+ ${clip(plainText(l))}`), ...p.diff.removed.map((l) => `− ${clip(plainText(l))}`)];
   const shown = lines.slice(0, MAX_PING_LINES);
   if (lines.length > shown.length) shown.push(`… and ${lines.length - shown.length} more lines`);
   return [head, ...proof, "", ...shown, "", p.gnoweb].join("\n");

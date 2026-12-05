@@ -402,13 +402,20 @@
   border-color: var(--color-noise);
   background: var(--color-noise-tint);
 }
+/* the sign sits in its own gutter, so a realm's own list marker can never read as a second sign */
 .rang {
+  display: grid;
+  grid-template-columns: 2ch 1fr;
   margin: 0.25rem -1rem;
   padding: 0.25rem 1rem;
   border-block: 1px solid oklch(0.879 0.117 80.6 / 0.35);
   background: oklch(0.751 0.132 73.4 / 0.16);
   color: var(--color-lit);
 }
+.sign { font-weight: 700; }
+.bullet { display: inline-block; width: 2ch; color: var(--color-text-faint); }
+.rang .bullet { color: inherit; }
+.mdRule { border: 0; border-top: 1px solid var(--color-divider); margin: 0.5rem 0; }
 .slam { animation: slam 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes slam {
   0% { transform: translateX(-14px) scale(1.03); background: oklch(0.879 0.117 80.6 / 0.55); color: var(--color-text); }
@@ -477,7 +484,7 @@
 }
 .slipFields b { font: 600 0.9375rem var(--font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .slipLines { list-style: none; margin: 0.625rem 0 0; padding: 0; font: 400 0.875rem/1.5 var(--font-mono); }
-.slipLines li { padding: 0.125rem 0; overflow-wrap: anywhere; }
+.slipLines li { display: grid; grid-template-columns: 1.5ch 1fr; padding: 0.125rem 0; overflow-wrap: anywhere; }
 .slipLines li > span { display: inline-block; width: 1ch; font-weight: 700; }
 /* added: a lamplit highlighter band on the paper; removed: rust ink, struck */
 .slipAdd { font-weight: 600; }
