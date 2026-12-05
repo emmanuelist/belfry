@@ -1,0 +1,12 @@
+watch 1 · sent · sent 2026-12-05T11:52:28.313Z
+---
+/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belltower changed
+found by re-reading the page: no call to this realm in blocks 1,642,087–1,642,104
+block 1,642,094 · tx qgiIedky41u6w2tbWk+KBXnA3ZuE+o5VEvkDjeXbLvc=
+Pull() on /r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/bellrope by g1qm9x5kr0w7ujckwxhyfhs46wlwrna09sux0tra
+
++ The rope reads: storm over the harbour
+− _The rope is slack._
+
+https://onyx.testnets.gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/belltower
+---

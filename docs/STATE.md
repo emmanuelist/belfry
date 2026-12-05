@@ -3,7 +3,7 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 
 **Thesis:** When a transaction changes any Gno.land realm page, Belfry sends you the lines that changed — and the realm doesn't have to do a thing.
 **Milestone:** M2 · Core claim (checkpoint 2026-12-13 09:46 UTC); M1 done 2026-12-05 · **Deadline:** 2026-12-18 01:00 UTC (internal target 2026-12-17 01:00 UTC)
-**Next action:** M2 item 3: the sweep pings indirect changes (a `bellrope` Pull must ping belltower watchers)
+**Next action:** M2 item 4: feed items (a new `bellfeed` item arrives as a one-item ping naming it)
 **Blocked on:** nothing
 
 ## Works (verified this session)
@@ -21,6 +21,7 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 | Site basics and full homepage: mark and icons, OG image with the real slip, robots, sitemap, manifest, CSP and headers (Adena works under it), 404 and error pages, homepage sections with live values, /watches with Unwatch read back, draft privacy and terms | production checks; Unwatch #2 at 1638376; ui-audit no FAIL; 320–1920 no overflow | E-012, D-010 |
 | Watch and Link from the deployed site with Adena: realm read back before success; decline handled | demo wallet, watch 3 in the realm Render | E-009 |
 | A chat linked from the site receives a ping: Link via Adena, `/start <address>_<code>`, then a Post at block 1,641,247 arrived for watch #3 in ~5.5 s | user's Telegram Web, capture cropped to the bot chat | E-014 |
+| The sweep pings a change made through another realm: bellrope Pull → belltower ping citing that tx, 39 s after the block | message text from Neon | E-017 |
 | A value beside a moving height still pings: Ring on belltower delivered with the count line only, 7.2 s after the block | Neon delivery row | E-016 |
 | `belfry` realm v0 (now v1, E-016): Watch/Unwatch/Link, Render directory, `WatchesAfter` for the relay; 6 tests incl. failure paths | `npm run gno:test`; Watch tx read back on onyx | E-004 |
 
@@ -35,7 +36,6 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 | Neon Postgres `belfry-db` | free plan | `DATABASE_URL` | 2026-12-05 |
 
 ## Broken or unverified
-- Indirect-change sweep pings nobody yet: v1 learns volatile tokens and logs indirect changes only (M2, D-002)
 - ui-audit timing lines can FAIL from this machine: its network has 0.4–0.9 s round trips. The server side is fixed (E-013: cold visits no longer wait for the chain; first paint 1.74 s here). Re-measure from a clean network (PageSpeed quota resets daily) before the UI pass closes
 - Privacy and terms are drafts; no contact line by the user's choice; footer gets the source link when the repo goes public (2026-12-16)
 - Relay held at 0 instances to save Hobby quota; must run continuously from 2026-12-08 (D-006)
@@ -45,7 +45,7 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 - The bot only answers while the daemon runs; at 0 instances a /start waits until it scales up (Telegram keeps updates ~24 h)
 
 ## Claims not yet verified
-- C-1 the thesis — direct calls proven end to end (E-008); the indirect-change sweep still needed for "any" (see EVIDENCE)
+- None open: C-1 verified 2026-12-05 (E-008, E-016, E-017); re-check before publishing
 
 ## Open questions
 - Pursue the mainnet retention prize after judging? — the user, decide by M4
