@@ -57,3 +57,11 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Alternatives:** Keep the single-screen landing (a judge who scrolls finds nothing); a fixed "1 GNOT" fee line (untrue under Adena).
 **Consequences:** Every factual sentence on the new surfaces has a claims row (C-2 to C-9). Privacy and terms are drafts and say so; a contact line is still missing. The source link joins the footer when the repo goes public on 2026-12-16.
 **Evidence:** E-012.
+
+## D-011 · Colour carries meaning · 2026-12-05 · accepted
+**Context:** The user said colour didn't communicate. Audit: the slip's four states looked alike, masked noise used bronze (the colour of a real change), removed lines were only faint, and everything below the first screen was parchment on night.
+**Decision:** Three meaning colours from the bell's world, added to the D-008 palette: **moonlight** (oklch 0.76 0.06 255) for what Belfry ignores (masked numbers and tag, the per-block beat, the flat trace, the ignored count); **verdigris** (0.8 0.09 172), the patina old bronze grows, for anything confirmed by the chain or the relay ("live", the received stamp, the watching receipt, the removal read-back, a watch on chain); **rust** (0.72 0.08 40) for removed lines, always struck and marked "−". Bronze stays the action and the strike, lit stays the changed line; on the slip, the added line is a lamplit highlighter band and each state has its own ink. The homepage's step numerals take their step's colour (I confirmed, II ignored, III changed), so the colours read as a key. Every colour keeps a word or shape beside it. Contrast measured in globals.css (all ≥5.2:1).
+**Alternatives:** Conventional green/red diff colours (off-world, and red reads as error); more bronze (blurs action, change and noise together).
+**Consequences:** New UI picks a role, not a swatch. The no-wallet note was shortened to one line, which removed the desktop layout shift (CLS 0.066 → 0.002).
+**Evidence:** `docs/evidence/D-011-colour-1440.png`, `D-011-colour-below-1440.png`; commit 76dd8df.
+
