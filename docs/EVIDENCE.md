@@ -14,6 +14,7 @@ against live state before anything is published.
 | C-7 | Each address can hold up to 25 watches. | home; terms | MaxWatchesPerAddress = 25 in gno/r/belfry/belfry.gno (deployed v0) | verified | 2026-12-05 |
 | C-8 | Removing a watch … the realm no longer lists it, so the relay stops ringing for it | /watches | E-012 (Unwatch #2 read back); relay drops watches via WatchExists (relay v1) | verified | 2026-12-05 |
 | C-9 | No cookies, no analytics, no accounts. | privacy | no cookie or analytics code in src (grep, 2026-12-05); one localStorage key belfry.sound | verified | 2026-12-05 |
+| C-11 | Pings are paused … Watches made now stay on chain and ring once it runs again. (shown only while the relay's heartbeat is over 3 minutes old) | home watch panel; /watches | heartbeat read from Neon via /api/relay (5 Dec, 12:31 UTC at the time); the relay reads watches from the realm on every sync (relay/src/relay.ts syncWatches) and pings changes it sees after starting (E-008) | verified | 2026-12-05 |
 
 ## Proofs
 | # | Date | Claim | Proof | Commit |

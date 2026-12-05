@@ -3,7 +3,7 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 
 **Thesis:** When a transaction changes any Gno.land realm page, Belfry sends you the lines that changed — and the realm doesn't have to do a thing.
 **Milestone:** M3 · UI pass (checkpoint 2026-12-14 17:33 UTC); M2 done 2026-12-05 · **Deadline:** 2026-12-18 01:00 UTC (internal target 2026-12-17 01:00 UTC)
-**Next action:** M3: third critique to confirm no P1 remains, then ui-audit on production and `/benchmark judge`
+**Next action:** M3: `ui-audit.mjs` on production (timing from a clean network) and `/benchmark judge` on the first screen
 **Blocked on:** nothing
 
 ## Works (verified this session)
