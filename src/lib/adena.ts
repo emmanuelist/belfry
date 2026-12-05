@@ -10,6 +10,9 @@ type AdenaResponse<D> = { code: number; status: "success" | "failure"; type: str
 
 type DeliverTx = { ResponseBase: { Error: unknown; Data: string | null; Log: string; Info: string }; GasWanted: string; GasUsed: string };
 type BroadcastTxCommitResult = { check_tx: DeliverTx; deliver_tx: DeliverTx; hash: string; height: string };
+/** What the Adena 1.23.1 extension actually returns from DoContract (seen 2026-12-05): a hex hash, no height. */
+type ExtensionTxResult = { error: unknown; data: string | null; Log: string; hash: string };
+type TxResult = Partial<BroadcastTxCommitResult> & Partial<ExtensionTxResult>;
 
 type MsgCall = { caller: string; send: string; max_deposit: string; pkg_path: string; func: string; args: string[] };
 type TransactionParams = {
@@ -26,7 +29,7 @@ type AdenaWallet = {
   GetNetwork(): Promise<AdenaResponse<{ chainId: string; networkName: string; rpcUrl: string }>>;
   AddNetwork(p: { chainId: string; chainName: string; rpcUrl: string }): Promise<AdenaResponse<unknown>>;
   SwitchNetwork(chainId: string): Promise<AdenaResponse<{ chainId: string }>>;
-  DoContract(p: TransactionParams, options?: { withNotification?: boolean; isVisibleResult?: boolean } | boolean): Promise<AdenaResponse<BroadcastTxCommitResult>>;
+  DoContract(p: TransactionParams, options?: { withNotification?: boolean; isVisibleResult?: boolean } | boolean): Promise<AdenaResponse<TxResult>>;
   On(event: "changedAccount" | "changedNetwork", fn: (v: string) => void): void;
 };
 
@@ -68,7 +71,8 @@ function fail(r: AdenaResponse<unknown>, what: string): never {
 export async function connect(): Promise<string> {
   const w = await adena();
   const est = await w.AddEstablish("Belfry", ONYX.chainId);
-  if (est.status !== "success") fail(est, "the connection");
+  // A returning visitor gets status "failure" with type ALREADY_CONNECTED: that is a connection.
+  if (est.status !== "success" && est.type !== "ALREADY_CONNECTED") fail(est, "the connection");
   const net = await w.GetNetwork();
   if (net.status !== "success") fail(net, "reading the network");
   if (net.data.chainId !== ONYX.chainId) {
@@ -95,7 +99,8 @@ function explain(log: string): string {
   return panic.slice(0, 200);
 }
 
-export type Sent = { hash: string; height: number };
+/** A committed call: its hash (hex from the extension, base64 from the SDK shape), and its height when the wallet reports one. */
+export type Sent = { hash: string; height: number | null };
 
 /** Signs and broadcasts one call to a realm, and returns once the chain has committed it. */
 export async function call(caller: string, pkg: string, func: string, args: string[], gasWanted: number): Promise<Sent> {
@@ -109,15 +114,17 @@ export async function call(caller: string, pkg: string, func: string, args: stri
     },
     { withNotification: false, isVisibleResult: false },
   );
+  const d = r.data ?? {};
+  const log = d.Log || d.deliver_tx?.ResponseBase?.Log || d.check_tx?.ResponseBase?.Log || "";
   if (r.status !== "success") {
-    const log = r.data?.deliver_tx?.ResponseBase?.Log || r.data?.check_tx?.ResponseBase?.Log;
-    if (r.type === "TRANSACTION_FAILED" && log) throw new WalletError("failed", explain(log));
+    if (log) throw new WalletError("failed", explain(log));
     fail(r, "the transaction");
   }
-  const d = r.data;
-  const err = d.deliver_tx?.ResponseBase?.Error ?? d.check_tx?.ResponseBase?.Error;
-  if (err) throw new WalletError("failed", explain(d.deliver_tx?.ResponseBase?.Log || d.check_tx?.ResponseBase?.Log || "the transaction failed"));
-  return { hash: d.hash, height: Number(d.height) };
+  const err = d.error ?? d.deliver_tx?.ResponseBase?.Error ?? d.check_tx?.ResponseBase?.Error;
+  if (err) throw new WalletError("failed", explain(log || "the transaction failed"));
+  if (!d.hash) throw new WalletError("failed", "Adena didn't return a transaction hash.");
+  const height = Number(d.height);
+  return { hash: d.hash, height: Number.isSafeInteger(height) && height > 0 ? height : null };
 }
 
 /** A one-time Telegram link code: 22 characters of [A-Za-z0-9], with its hex sha256. */

@@ -86,7 +86,7 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
         found = (await readWatch(address, page, section)).watch;
         if (!found) await new Promise((r) => setTimeout(r, 1500));
       }
-      if (!found) throw new Error(`Block ${fmt(sent.height)} committed the call, but the realm doesn't list the watch yet. Reload in a minute to check.`);
+      if (!found) throw new Error("The chain committed the call, but the realm doesn't list the watch yet. Reload in a minute to check.");
       setWatched({ address, watch: found, sent });
     } catch (err) {
       report(err);
@@ -103,8 +103,13 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
       const { code, hash } = await linkCode();
       const sent = await call(watched.address, BELFRY_REALM, "Link", [hash], 5_000_000);
       setBusy("read");
-      const stored = await readJson<{ hash: string }>(`/api/realm?linked=${watched.address}`);
-      if (stored.hash !== hash) throw new Error("The realm holds a different code for this address. Press Link Telegram again.");
+      // The RPC can answer from a node a block behind the one that committed the call: re-read briefly.
+      let stored = "";
+      for (let i = 0; i < 6 && stored !== hash; i++) {
+        if (i) await new Promise((r) => setTimeout(r, 1500));
+        stored = (await readJson<{ hash: string }>(`/api/realm?linked=${watched.address}`)).hash;
+      }
+      if (stored !== hash) throw new Error("The chain committed the code, but the realm still returns an older one. Press Link Telegram again in a minute.");
       setLinked({ sent, url: `https://t.me/${site.bot}?start=${watched.address}_${code}` });
     } catch (err) {
       report(err);
@@ -172,7 +177,7 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
                 Open @{site.bot} and press Start
               </a>
               <p className={s.watchFine}>
-                Code committed in block {fmt(linked.sent.height)} (tx{" "}
+                Code committed on chain{linked.sent.height ? ` in block ${fmt(linked.sent.height)}` : ""} (tx{" "}
                 <a href={gnoscanTx(linked.sent.hash)} target="_blank" rel="noopener noreferrer" title={linked.sent.hash}>
                   {short(linked.sent.hash)}
                 </a>
