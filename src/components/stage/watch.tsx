@@ -59,11 +59,23 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
   const [error, setError] = useState<{ text: string; install?: boolean } | null>(null);
   // The extension injects window.adena shortly after load. Without it (a phone, or a browser
   // without the extension), say so before the visitor presses the button.
-  const [noWallet, setNoWallet] = useState(false);
+  // A touch device can't run the extension, so it gets a way to carry the page to a desktop instead.
+  const [noWallet, setNoWallet] = useState<null | "touch" | "desktop">(null);
+  const [copied, setCopied] = useState<null | "ok" | "failed">(null);
   useEffect(() => {
-    const t = window.setTimeout(() => setNoWallet(!window.adena), 1500);
+    const t = window.setTimeout(() => {
+      if (!window.adena) setNoWallet(matchMedia("(pointer: coarse)").matches ? "touch" : "desktop");
+    }, 1500);
     return () => window.clearTimeout(t);
   }, []);
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(location.origin + "/");
+      setCopied("ok");
+    } catch {
+      setCopied("failed");
+    }
+  };
   const name = page.replace(/^gno\.land\/r\//, "");
   // The same short form as the page card: an address-length namespace loses its middle.
   const shortName = name.replace(/^(g1[0-9a-z]{4})[0-9a-z]+([0-9a-z]{7})\//, "$1…$2/");
@@ -131,7 +143,15 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
           <div className={s.watchRow}>
             <label className={s.watchSelect}>
               <span className={s.watchLabel}>ring me when</span>
-              <select aria-label={`Ring me when: the whole page of ${name} or one of its sections changes`} value={section} onChange={(e) => setSection(e.target.value)} disabled={!!busy}>
+              <select
+                aria-label={`Ring me when: the whole page of ${name} or one of its sections changes`}
+                value={section}
+                onChange={(e) => {
+                  setSection(e.target.value);
+                  setError(null);
+                }}
+                disabled={!!busy}
+              >
                 <option value="">the page changes</option>
                 {sections.map((h) => (
                   <option key={h} value={h}>
@@ -140,15 +160,31 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
                 ))}
               </select>
             </label>
-            <button className={s.watchButton} type="button" onClick={onWatch} disabled={!!busy}>
-              {busy ? "Working…" : "Watch with Adena"}
-            </button>
+            {noWallet === "touch" ? (
+              <button className={s.watchButton} type="button" onClick={copyLink}>
+                {copied === "ok" ? "Link copied" : "Copy link for a desktop"}
+              </button>
+            ) : noWallet === "desktop" ? (
+              <a className={s.watchButton} href={INSTALL_URL} target="_blank" rel="noopener noreferrer">
+                Get Adena
+              </a>
+            ) : (
+              <button className={s.watchButton} type="button" onClick={onWatch} disabled={!!busy}>
+                {busy ? "Working…" : "Watch with Adena"}
+              </button>
+            )}
           </div>
           <p className={s.watchFine} aria-live="polite">
             {busy ? (
               <span className={s.watchBusy}>{BUSY_TEXT[busy]}</span>
-            ) : noWallet ? (
-              <>Watching needs the Adena extension in a desktop browser.</>
+            ) : noWallet === "touch" ? (
+              copied === "failed" ? (
+                <>Copying was blocked. Open {location.host} in a desktop browser with the Adena extension to watch.</>
+              ) : (
+                <>Watching signs with the Adena wallet extension, which runs in a desktop browser. Everything else here works on this phone.</>
+              )
+            ) : noWallet === "desktop" ? (
+              <>Watching signs with the Adena wallet extension. Install it, make a wallet, then reload this page.</>
             ) : (
               <>Watching signs one call to the Belfry realm on onyx. Adena shows the test-GNOT fee before you approve.</>
             )}
@@ -208,14 +244,16 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
           )}
         </div>
       )}
-      {error ? (
-        <p className={s.formError} role="alert">
+      {error?.install ? (
+        <p className={s.watchFine} role="status">
           {error.text}{" "}
-          {error.install ? (
-            <a href={INSTALL_URL} target="_blank" rel="noopener noreferrer">
-              Get Adena
-            </a>
-          ) : null}
+          <a href={INSTALL_URL} target="_blank" rel="noopener noreferrer">
+            Get Adena
+          </a>
+        </p>
+      ) : error ? (
+        <p className={s.formError} role="alert">
+          {error.text}
         </p>
       ) : null}
     </div>
