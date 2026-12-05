@@ -19,6 +19,9 @@ export function Footer() {
         <a href={`https://t.me/${site.bot}`} target="_blank" rel="noopener noreferrer">
           Telegram bot
         </a>
+        <a href="https://github.com/emmanuelist/belfry" target="_blank" rel="noopener noreferrer">
+          Source
+        </a>
         <Link href="/privacy">Privacy</Link>
         <Link href="/terms">Terms</Link>
       </nav>

@@ -45,7 +45,7 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 ## Broken or unverified
 - Cold judges 2026-12-05: all "maybe"; first screen 2 (M3 needs 3); top shared reason: pings paused on screen (D-015)
 - ui-audit timing lines can FAIL from this machine: its network has 0.4–0.9 s round trips. The server side is fixed (E-013: cold visits no longer wait for the chain; first paint 1.74 s here). Re-measure from a clean network (PageSpeed's keyless quota was exhausted again at 16:30 UTC on 2026-12-05; retry early in the UTC day) before the UI pass closes
-- Privacy and terms are drafts; no contact line by the user's choice; footer gets the source link when the repo goes public (2026-12-16)
+- Privacy and terms are drafts; no contact line by the user's choice; repo public since 2026-12-05, footer links the source
 - Relay held at 0 instances to save Hobby quota; must run continuously from 2026-12-08 (D-006)
 - A chat linked to two addresses gets one message per watch for the same tx (E-014); merging them per chat is an open choice
 - The user's Telegram Web session in the demo profile: end it in Telegram → Settings → Devices (not yet confirmed)
