@@ -10,6 +10,7 @@ import { Wordmark } from "@/components/brand/mark";
 import { Odometer } from "./odometer";
 import { PageCard } from "./page-card";
 import { Trace } from "./trace";
+import { chipLabel } from "@/lib/short";
 import { WatchPanel } from "./watch";
 import s from "./stage.module.css";
 
@@ -656,7 +657,7 @@ export function Stage({
                     preview(w).catch(() => {});
                   }}
                 >
-                  {w.split("/").pop()}
+                  {chipLabel(w)}
                 </button>
               ))}
             </div>

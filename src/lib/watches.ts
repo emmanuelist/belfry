@@ -4,6 +4,7 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { BELFRY_REALM, DEMO_PAGE, qeval } from "@core/onyx";
 import { parseGnoValue, parseWatches, type Watch } from "@core/ping";
+import { OWN_NAMESPACE as OWN } from "@/lib/short";
 
 const PAGE = 200;
 
@@ -34,6 +35,20 @@ export function directory(all: Watch[]): DirectoryRow[] {
     .map(([path, r]) => ({ path, watches: r.n, watchers: r.owners.size, since: r.since }))
     .sort((a, b) => b.watches - a.watches || a.since - b.since);
 }
+
+
+/**
+ * The pages offered as one-tap previews: the demo page first, then realms outside a personal
+ * namespace (gov/dao and the like, which a visitor recognises), then the rest, newest watch first.
+ */
+export function chipPaths(rows: DirectoryRow[], demo: string, n = 4): string[] {
+  const rank = (r: DirectoryRow) => (r.path === demo ? 0 : OWN.test(r.path) ? 2 : 1);
+  return [...rows]
+    .sort((a, b) => rank(a) - rank(b) || b.since - a.since)
+    .map((r) => r.path)
+    .slice(0, n);
+}
+
 
 export type WatchSummary =
   | { ok: true; total: number; addresses: number; rows: DirectoryRow[]; demoWatch: Watch | null; readAt: string }

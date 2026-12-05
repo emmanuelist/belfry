@@ -3,7 +3,8 @@ import { Footer } from "@/components/chrome/footer";
 import { Home as Below } from "@/components/home/home";
 import { Stage } from "@/components/stage/stage";
 import { readDemo } from "@/lib/demo";
-import { readWatchSummary } from "@/lib/watches";
+import { chipPaths, readWatchSummary } from "@/lib/watches";
+import { DEMO_PAGE } from "@core/onyx";
 import site from "@/lib/site.json";
 import tall from "@/assets/scene/village-tall.jpg";
 import wide from "@/assets/scene/village.jpg";
@@ -48,7 +49,7 @@ export default async function Home() {
           scene={<Scene />}
           heading={heading}
           lede={site.lede}
-          watched={watches.ok ? watches.rows.map((r) => r.path).slice(0, 4) : []}
+          watched={watches.ok ? chipPaths(watches.rows, DEMO_PAGE) : []}
         />
         <Below demo={demo} watches={watches} />
       </main>
