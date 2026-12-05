@@ -1,0 +1,17 @@
+{
+  "delivery": {
+    "path": "gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/bellspike",
+    "block": 1637823,
+    "txHash": "DNSNSJqqCwsifzzgpS2JLQLb1e+zi75O8Y/pwZI4ESE=",
+    "caller": "g1qm9x5kr0w7ujckwxhyfhs46wlwrna09sux0tra",
+    "func": "Post",
+    "added": [
+      "- #10 Signature test 3: the slip settles on the relay's record in production (by g1qm9x5kr0…)"
+    ],
+    "removed": [],
+    "blockAt": "2026-12-05T07:28:27.645320020Z",
+    "detectedAt": "2026-12-05T07:28:34.594Z",
+    "sentAt": "2026-12-05T07:28:34.765Z",
+    "chats": 1
+  }
+}
