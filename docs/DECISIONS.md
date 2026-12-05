@@ -90,3 +90,8 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Decision:** `gno/r/bellboard`, a village notice board (newest first, plus the read height), is `DEMO_PAGE` from block 1,646,252. Its notices are fictional village notices, posted by our two keys; the page says nothing it can't show. bellspike and its watch stay on chain and in the directory (real history), but no longer lead. gov/dao is watched by `actor` so an ecosystem realm sits beside ours. The site's Watch gas went from 10M to 25M after watch #6 needed 11.6M.
 **Consequences:** E-021, E-022. Commits dea8b14, 6aa5d0f, eff1022, 67c1ed8. The trace and quiet-block count restart from the board's addpkg height.
 
+
+## D-017 · Finish M4 and submit early; relay still continuous from 2026-12-08 · 2026-12-05 · accepted
+**Context:** The user asked to finish and submit today if ready. Missing on 2026-12-05: README, demo video, short description, public repo. Judging starts after the deadline regardless; the relay's free daemon quota (~17.5 instance-days a month, D-006) is the constraint on running it early.
+**Decision:** The user chose to finish and submit today, editing the entry until the deadline; the repo goes public today (was 2026-12-16), which the user does. The relay stays at 0 until 2026-12-08 as D-006/D-015 planned. The judge re-run moves after submission.
+**Consequences:** The video is recorded on today's UI; if the UI changes before the deadline it can be re-recorded and the entry edited (DoraHacks editing unverified for this event). Supersedes the 2026-12-16 repo date in STATE.
