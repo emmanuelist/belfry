@@ -74,3 +74,8 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Decision:** Deploy v1 at `…/belfry/v1` before the M2 demos and point the site and relay at it. The user agreed ("okay").
 **Consequences:** v0's three watches stay on v0; the demo wallet and `actor` watched again on v1. The relay drops its watch mirror when the realm path changes (ids restart at 1). Telegram links are keyed by address, so linked chats carry over without a new `/start`.
 
+
+## D-014 · Phone home page puts the proof first · 2026-12-05 · accepted
+**Context:** Critique 2 found the live page card and the slip 2–2.6 screens down on a 375 phone, below the trace, the form and the watch control.
+**Decision:** The user chose "Proof first": below 48rem the order is headline, last ping, page card, slip, form and watch control, then the trace. 48–64rem uses two columns (form and trace left, card and slip right); 64rem+ is unchanged.
+**Consequences:** At 375 the card starts at y≈783 (was 1496) and the slip at y≈1280 (was 2113). Commit 5fd083f.

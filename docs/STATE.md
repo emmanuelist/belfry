@@ -3,7 +3,7 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 
 **Thesis:** When a transaction changes any Gno.land realm page, Belfry sends you the lines that changed — and the realm doesn't have to do a thing.
 **Milestone:** M3 · UI pass (checkpoint 2026-12-14 17:33 UTC); M2 done 2026-12-05 · **Deadline:** 2026-12-18 01:00 UTC (internal target 2026-12-17 01:00 UTC)
-**Next action:** M3: polish pass (open: F6 two columns at 768, the slip's indirect wording "found by re-reading the page by g1…"), then the second critique
+**Next action:** M3: motion pass (emil review of strike, stamp, slip arrival, rolling digits), then a third critique to confirm no P1 remains
 **Blocked on:** nothing
 
 ## Works (verified this session)
@@ -26,7 +26,7 @@ _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 | Unwatch from the site stops pings: next Post reached watch 2 only | Neon deliveries; /watches capture | E-019 |
 | The sweep pings a change made through another realm: bellrope Pull → belltower ping citing that tx, 39 s after the block | message text from Neon | E-017 |
 | A value beside a moving height still pings: Ring on belltower delivered with the count line only, 7.2 s after the block | Neon delivery row | E-016 |
-| M3 critique fixes live: proof strip under the h1 on phones (server HTML), sign gutter, no-wallet states, read-only lookup on /watches, watched-realm chips | screens at 375×667/812, 768, 1440; 320–1920 no overflow; production HTML has the strip | PLAN M3 |
+| M3 critique fixes live: proof first on phones (D-014), sign gutter, no-wallet states, read-only lookup and relay status on /watches, ?realm= / ?address= links, watched-realm chips | screens at 375×667/812, 768, 1440; 320–1920 no overflow; production HTML has the strip | PLAN M3 |
 | `belfry` realm v0 (now v1, E-016): Watch/Unwatch/Link, Render directory, `WatchesAfter` for the relay; 6 tests incl. failure paths | `npm run gno:test`; Watch tx read back on onyx | E-004 |
 
 ## Deployed
