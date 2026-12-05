@@ -2,8 +2,8 @@
 _Last verified: 2026-12-05 11:05 UTC at the site-linked ping (E-014)_
 
 **Thesis:** When a transaction changes any Gno.land realm page, Belfry sends you the lines that changed — and the realm doesn't have to do a thing.
-**Milestone:** M2 · Core claim (checkpoint 2026-12-13 09:46 UTC); M1 done 2026-12-05 · **Deadline:** 2026-12-18 01:00 UTC (internal target 2026-12-17 01:00 UTC)
-**Next action:** the user reviews M2 (all five items have evidence: E-015 to E-020) and confirms it closed. Then M3, the UI pass (checkpoint 2026-12-14 17:33 UTC)
+**Milestone:** M3 · UI pass (checkpoint 2026-12-14 17:33 UTC); M2 done 2026-12-05 · **Deadline:** 2026-12-18 01:00 UTC (internal target 2026-12-17 01:00 UTC)
+**Next action:** M3 first item: `impeccable critique` of every page at 375 and 1440
 **Blocked on:** nothing
 
 ## Works (verified this session)

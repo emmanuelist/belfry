@@ -7,7 +7,7 @@ Deadline source: https://dorahacks.io/hackathon/gnome-tavern/detail (captured in
 |---|---|---|---|---|---|
 | M0 | Rigged | 10% | D-001 recorded; riskiest dependency spiked with evidence; hello-world realm live on onyx and web app deployed to production; design direction locked before any UI code (references in `internal/design/bar/`, three concepts, chosen by screenshot) | 2026-12-06 02:59 UTC | done 2026-12-05 |
 | M1 | Walking skeleton | 40% | From the deployed web app, a wallet subscribes to a render path on onyx; the deployed relay sees a change to that page and a Telegram ping arrives; the signature component renders a real ping, chosen from three variants | 2026-12-10 02:19 UTC | done 2026-12-05 (user confirmed) |
-| M2 | Core claim | 65% | Thesis end to end with real data: token-level masking (a value changing beside a block height is still reported), indirect changes caught by the sweep, feed package imported by a realm, reversal beat (unsubscribe → no ping; an unlinked Telegram chat is refused) | 2026-12-13 09:46 UTC | |
+| M2 | Core claim | 65% | Thesis end to end with real data: token-level masking (a value changing beside a block height is still reported), indirect changes caught by the sweep, feed package imported by a realm, reversal beat (unsubscribe → no ping; an unlinked Telegram chat is refused) | 2026-12-13 09:46 UTC | done 2026-12-05 (user confirmed) |
 | M3 | UI pass | 75% | `impeccable critique` and `polish` findings fixed; motion pass done; `ui-audit.mjs` shows no FAIL lines on the deployed app; first screen scores 3 against the best reference | 2026-12-14 17:33 UTC | |
 | M4 | Proof surface | freeze | README proof section; every claim has a verified row in the claims table; demo video recorded on the finished UI; benchmark run | 2026-12-16 01:00 UTC | |
 | M5 | Submitted | deadline − buffer | DoraHacks form submitted with the verbatim thesis, testnet deployment link, repo, video; preflight passed from a phone on cellular | 2026-12-17 01:00 UTC | |
@@ -39,6 +39,13 @@ Token-level masking is already in the shared core with a unit test (`relay/src/c
 - [x] The sweep pings indirect changes (E-017, b2b2a78): range cited, plus its one transaction when there is one; numbers learned only across tx-free ranges; 5 new tests. A `bellrope` Pull pinged belltower's watcher 39 s after the block
 - [x] Feed items (E-018, 211ca0e): a whole-page watch on a realm with `FeedSince` gets "+ item #1: Market day — …"; section watches and realms without a feed keep page lines
 - [x] Reversal beat, live: Unwatch from /watches → the next change reached the other watch only (E-019); a used link code is refused by the bot (E-020)
+
+### M3 · UI pass
+- [ ] Critique: `impeccable critique` on the home page, /watches, privacy, terms, 404, at 375 and 1440; findings ranked and fixed. Done when a second critique has no high findings
+- [ ] Show M2 on the site: the slip and the home page's "How it rings" render an indirect ping (found by re-reading, range, its tx) and a feed-item ping from real Neon rows, without new claims beyond C-1's limits
+- [ ] Motion pass (emil): strike, stamp, slip arrival, rolling digits reviewed; every animation honours `prefers-reduced-motion`
+- [ ] Polish: `impeccable polish`; type, spacing and colour against DESIGN-RULES; 320–1920 with no overflow; states (loading, empty, error, no wallet, relay down)
+- [ ] Measured: `ui-audit.mjs` on production with no FAIL lines, from a clean network (PageSpeed) per STATE's timing note; first screen scores 3 against the best reference with logos masked (`/benchmark judge`)
 
 ### Ops (retention prize, starts after judging)
 - [ ] type:ops — first 50 non-team subscribers on mainnet: who (Gno builders whose realms Belfry watches, GovDAO watchers), when (from 2026-12-21). Owner: user + Claude. Decide in M4 whether to pursue (user's call)
