@@ -2,7 +2,7 @@
 // watcher receives, the realm's watch list, Gno-formatted values, and the Telegram link payload.
 
 import type { LineDiff } from "./diff.ts";
-import { plainText } from "./md.ts";
+import { plainInline, plainText } from "./md.ts";
 import type { ChainTx, RealmCall } from "./onyx.ts";
 
 /* ---------------- sections ---------------- */
@@ -23,7 +23,9 @@ export function sectionOf(render: string, heading: string): string | null {
     const m = HEADING.exec(lines[i]);
     if (!m) continue;
     if (start === -1) {
-      if (m[2].toLowerCase() === want) {
+      // A section is named by its plain text ("Prop #46 - …"); the raw heading still matches, for
+      // watches made before section names were made plain.
+      if (m[2].toLowerCase() === want || plainInline(m[2]).toLowerCase() === want) {
         start = i;
         level = m[1].length;
       }
@@ -59,7 +61,7 @@ const clip = (l: string) => (l.length > MAX_LINE ? `${l.slice(0, MAX_LINE - 1)}�
  */
 export function pingText(p: Ping): string {
   const name = p.page.replace(/^gno\.land/, "");
-  const head = `${name}${p.section ? ` · ${p.section}` : ""} changed`;
+  const head = `${name}${p.section ? ` · ${plainInline(p.section)}` : ""} changed`;
   const call = p.calls.at(-1);
   const proof = p.indirect
     ? indirectProof(p.indirect)

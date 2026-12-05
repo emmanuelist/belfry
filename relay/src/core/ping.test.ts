@@ -82,3 +82,10 @@ test("parseFeed reads p/feed lines and skips malformed ones", () => {
     { id: 3, height: 120, title: "No body", body: "" },
   ]);
 });
+
+test("a section is found by its plain name or its raw heading", () => {
+  const page = "# GovDAO\n## Proposals\n### [Prop #46 - Remove validator NodeSafe](/r/gov/dao:46)\nStatus: ACCEPTED\n### [Prop #45](/r/gov/dao:45)\nStatus: ACCEPTED";
+  const want = "### [Prop #46 - Remove validator NodeSafe](/r/gov/dao:46)\nStatus: ACCEPTED";
+  assert.equal(sectionOf(page, "Prop #46 - Remove validator NodeSafe"), want);
+  assert.equal(sectionOf(page, "[Prop #46 - Remove validator NodeSafe](/r/gov/dao:46)"), want);
+});

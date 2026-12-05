@@ -5,6 +5,7 @@ import { shortHash, shortPath } from "@/lib/short";
 import { BELFRY_REALM, gnoscanTx, gnowebUrl } from "@core/onyx";
 import type { Watch as WatchRow } from "@core/ping";
 import { call, connect, INSTALL_URL, linkCode, WalletError, type Sent } from "@/lib/adena";
+import { plainInline } from "@core/md";
 import site from "@/lib/site.json";
 import s from "./stage.module.css";
 
@@ -22,7 +23,7 @@ export function headingsOf(render: string | null): string[] {
   const out: string[] = [];
   for (const line of render.split("\n")) {
     const m = /^#{1,6}\s+(.*?)\s*#*\s*$/.exec(line);
-    const h = m?.[1].trim();
+    const h = m ? plainInline(m[1]).trim() : "";
     if (h && h.length <= 80 && !out.includes(h)) out.push(h);
   }
   return out;
@@ -227,7 +228,7 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
           {pausedNote}
           <p className={s.receiptHead}>
             <span className={s.receiptMark}>Watching</span>
-            {watched.watch.section ? <>the “{watched.watch.section}” section of </> : null}
+            {watched.watch.section ? <>the “{plainInline(watched.watch.section)}” section of </> : null}
             <b title={page}>{shortName}</b>
           </p>
           <p className={s.receiptMeta}>

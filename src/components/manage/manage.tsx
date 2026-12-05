@@ -12,6 +12,7 @@ import {
   WalletError,
   type Sent,
 } from "@/lib/adena";
+import { plainInline } from "@core/md";
 import site from "@/lib/site.json";
 import { shortAddr, shortHash, shortPath } from "@/lib/short";
 import s from "./manage.module.css";
@@ -314,7 +315,7 @@ export function Manage() {
                     </a>
                     <span className={s.meta}>
                       {w.section
-                        ? `the “${w.section}” section`
+                        ? `the “${plainInline(w.section)}” section`
                         : "the whole page"}{" "}
                       · watch #{w.id} · since block {fmt(w.height)}
                     </span>

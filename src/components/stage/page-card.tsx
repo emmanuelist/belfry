@@ -109,6 +109,8 @@ export function PageCard({
               ? `${s.rang} ${slamKey ? s.slam : ""}`
               : pin
                 ? s.pinned
+                : md.quote
+                  ? s.mdQuote
                 : md.heading === 1
                   ? s.mdH1
                   : md.heading

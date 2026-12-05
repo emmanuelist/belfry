@@ -458,6 +458,7 @@
 .sign { font-weight: 700; }
 .bullet { display: inline-block; width: 2ch; color: var(--color-text-faint); }
 .rang .bullet { color: inherit; }
+.mdQuote { padding-left: 0.75rem; border-left: 2px solid var(--color-divider); color: var(--color-text-muted); }
 .mdRule { border: 0; border-top: 1px solid var(--color-divider); margin: 0.5rem 0; }
 .slam { animation: slam 0.9s var(--ease-ring); }
 @keyframes slam {
@@ -676,6 +677,7 @@
 .odo { display: inline-flex; font-variant-numeric: tabular-nums; color: var(--color-text); }
 .odoD { display: inline-block; height: 1.2em; overflow: hidden; line-height: 1.2em; }
 .odoD > span { display: block; transition: transform 0.7s var(--ease-ring); }
+.odoStrip::before { content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; display: block; white-space: pre; }
 
 /* ---------- 26rem+: large phones ---------- */
 @media (min-width: 26rem) {
