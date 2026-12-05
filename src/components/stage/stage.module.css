@@ -194,6 +194,127 @@
 }
 .back:hover { color: var(--color-lit); }
 
+/* ---------- watch: section, Adena, the realm's receipt, the Telegram link ---------- */
+.watch {
+  margin-top: 1rem;
+  max-width: 34rem;
+  container-type: inline-size;
+}
+/* the same instrument as the preview form: a bordered row, faint prefix, value, action */
+.watchRow {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: oklch(0.14 0.03 269.6 / 0.7);
+  backdrop-filter: blur(6px);
+}
+.watchRow:focus-within { border-color: var(--color-lit); }
+.watchSelect {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
+  padding-inline: 1rem 0.75rem;
+}
+.watchLabel {
+  flex: none;
+  font: 500 var(--text-small) var(--font-mono);
+  color: var(--color-text-faint);
+}
+.watchSelect select {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 1.5rem 0 0;
+  border: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23d8cdb4' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right center;
+  color: var(--color-text);
+  font: 500 1rem var(--font-sans);
+  text-overflow: ellipsis;
+  appearance: none;
+  outline: none;
+  cursor: pointer;
+}
+.watchSelect select option { background: var(--color-surface-raised); color: var(--color-text); }
+.watchSelect select:disabled { cursor: progress; opacity: 0.7; }
+.watchButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 1.25rem;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  background: none;
+  color: var(--color-lit);
+  font: 700 1rem var(--font-sans);
+  text-decoration: none;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.15s;
+}
+.watchButton:hover { background: var(--color-bronze); color: var(--color-on-bronze); }
+.watchButton:active { transform: scale(0.98); }
+.watchButton:disabled { cursor: progress; color: var(--color-text-faint); background: none; }
+/* side by side only when the picker keeps room for a whole option */
+@container (min-width: 32rem) {
+  .watchRow { flex-direction: row; }
+  .watchButton { border-top: 0; border-left: 1px solid var(--color-border); }
+}
+/* outside the row (the receipt's actions) the button carries its own border */
+.receipt .watchButton { border: 1px solid var(--color-bronze); border-radius: 12px; }
+.watchFine {
+  margin-top: 0.75rem;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-text-faint);
+  text-wrap: pretty;
+}
+.watchFine a, .receiptMeta a, .formError a { color: var(--color-text-muted); text-decoration: underline; text-underline-offset: 3px; }
+.watchFine a:hover, .receiptMeta a:hover, .formError a:hover { color: var(--color-lit); }
+.watchBusy { color: var(--color-text-muted); }
+.watchBusy::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-bronze);
+  vertical-align: 0.1em;
+  animation: beat 1.4s ease-out infinite;
+}
+.receipt { display: flex; flex-direction: column; align-items: stretch; gap: 0.75rem; }
+.receiptHead { font-size: var(--text-body); color: var(--color-text); overflow-wrap: anywhere; }
+.receiptHead b { font: 500 0.95rem var(--font-mono); }
+.receiptMark {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--color-bronze);
+  color: var(--color-on-bronze);
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: 0.1em;
+}
+.receiptMeta {
+  font: 400 var(--text-small) var(--font-mono);
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .watchBusy::before { animation: none; }
+}
+
 /* ---------- the realm page ---------- */
 .page {
   border: 1px solid var(--color-divider);
@@ -412,6 +533,7 @@
 /* ---------- 26rem+: large phones ---------- */
 @media (min-width: 26rem) {
   .form { flex-direction: row; }
+  .receipt { align-items: flex-start; }
   .field { padding: 0 1rem; }
 }
 
@@ -467,8 +589,10 @@
   .replay { width: auto; }
 }
 
-/* ---------- short desktop screens: keep the trace and its counts on the first screen ---------- */
-@media (min-width: 64rem) and (max-height: 56rem) {
+/* ---------- short desktop screens (up to ~990 px tall): keep the trace and its counts on the first screen ---------- */
+@media (min-width: 64rem) and (max-height: 62rem) {
+  .watch { margin-top: 0.75rem; }
+  .watchFine, .fine { margin-top: 0.5rem; }
   .h1 { font-size: clamp(2.25rem, 1.2rem + 1.6vw, 2.625rem); }
   .lede { margin-top: 0.75rem; font-size: 1rem; }
   .md { max-height: min(14rem, 30dvh); }

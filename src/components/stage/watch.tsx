@@ -1,0 +1,210 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { BELFRY_REALM, gnoscanTx, gnowebUrl } from "@core/onyx";
+import type { Watch as WatchRow } from "@core/ping";
+import { call, connect, FEE_UGNOT, INSTALL_URL, linkCode, WalletError, type Sent } from "@/lib/adena";
+import site from "@/lib/site.json";
+import s from "./stage.module.css";
+
+// Watch a page and link Telegram, signed with Adena. Each step shows one of four states (waiting
+// for Adena, confirming on chain, reading the realm back, done) and success is shown only after
+// the realm itself returns the new row (AGENTS rule 4, DESIGN-RULES §2).
+
+const fmt = (n: number) => new Intl.NumberFormat("en-US").format(n);
+const short = (h: string) => (h.length > 16 ? `${h.slice(0, 8)}…${h.slice(-6)}` : h);
+const GNOT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 6 }).format(FEE_UGNOT / 1_000_000);
+
+/** The page's headings, in order and without repeats: the sections a watch can narrow to. */
+export function headingsOf(render: string | null): string[] {
+  if (!render) return [];
+  const out: string[] = [];
+  for (const line of render.split("\n")) {
+    const m = /^#{1,6}\s+(.*?)\s*#*\s*$/.exec(line);
+    const h = m?.[1].trim();
+    if (h && h.length <= 80 && !out.includes(h)) out.push(h);
+  }
+  return out;
+}
+
+type Busy = "connect" | "sign" | "read";
+type Watched = { address: string; watch: WatchRow; sent: Sent | null };
+type Linked = { sent: Sent; url: string };
+
+const BUSY_TEXT: Record<Busy, string> = {
+  connect: "Connecting to Adena…",
+  sign: "Confirm in Adena. Belfry waits for the block…",
+  read: "Committed. Reading the realm back…",
+};
+
+async function readJson<T>(url: string): Promise<T> {
+  for (let i = 0; ; i++) {
+    const res = await fetch(url, { cache: "no-store" });
+    if (res.ok) return (await res.json()) as T;
+    if (i >= 2) throw new Error("Couldn't read the realm on onyx just now.");
+    await new Promise((r) => setTimeout(r, 1200));
+  }
+}
+
+async function readWatch(owner: string, path: string, section: string) {
+  const q = new URLSearchParams({ owner, path, section });
+  return readJson<{ watch: WatchRow | null; mine: number }>(`/api/realm?${q}`);
+}
+
+export function WatchPanel({ page, render }: { page: string; render: string | null }) {
+  const sections = useMemo(() => headingsOf(render), [render]);
+  const [section, setSection] = useState("");
+  const [busy, setBusy] = useState<Busy | null>(null);
+  const [watched, setWatched] = useState<Watched | null>(null);
+  const [linked, setLinked] = useState<Linked | null>(null);
+  const [error, setError] = useState<{ text: string; install?: boolean } | null>(null);
+  const name = page.replace(/^gno\.land\/r\//, "");
+  // The same short form as the page card: an address-length namespace loses its middle.
+  const shortName = name.replace(/^(g1[0-9a-z]{4})[0-9a-z]+([0-9a-z]{7})\//, "$1…$2/");
+
+  const report = (err: unknown) => {
+    if (err instanceof WalletError) setError({ text: err.message, install: err.kind === "missing" });
+    else setError({ text: (err as Error).message || "Something went wrong. Try again." });
+  };
+
+  const onWatch = async () => {
+    setError(null);
+    setBusy("connect");
+    try {
+      const address = await connect();
+      // Already watching? Show the stored row instead of sending a transaction the realm refuses.
+      const before = await readWatch(address, page, section);
+      if (before.watch) {
+        setWatched({ address, watch: before.watch, sent: null });
+        return;
+      }
+      setBusy("sign");
+      const sent = await call(address, BELFRY_REALM, "Watch", [page, section], 10_000_000);
+      setBusy("read");
+      let found: WatchRow | null = null;
+      for (let i = 0; i < 5 && !found; i++) {
+        found = (await readWatch(address, page, section)).watch;
+        if (!found) await new Promise((r) => setTimeout(r, 1500));
+      }
+      if (!found) throw new Error(`Block ${fmt(sent.height)} committed the call, but the realm doesn't list the watch yet. Reload in a minute to check.`);
+      setWatched({ address, watch: found, sent });
+    } catch (err) {
+      report(err);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const onLink = async () => {
+    if (!watched) return;
+    setError(null);
+    setBusy("sign");
+    try {
+      const { code, hash } = await linkCode();
+      const sent = await call(watched.address, BELFRY_REALM, "Link", [hash], 5_000_000);
+      setBusy("read");
+      const stored = await readJson<{ hash: string }>(`/api/realm?linked=${watched.address}`);
+      if (stored.hash !== hash) throw new Error("The realm holds a different code for this address. Press Link Telegram again.");
+      setLinked({ sent, url: `https://t.me/${site.bot}?start=${watched.address}_${code}` });
+    } catch (err) {
+      report(err);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <div className={s.watch}>
+      {!watched ? (
+        <>
+          <div className={s.watchRow}>
+            <label className={s.watchSelect}>
+              <span className={s.watchLabel}>ring me when</span>
+              <select aria-label={`Ring me when: the whole page of ${name} or one of its sections changes`} value={section} onChange={(e) => setSection(e.target.value)} disabled={!!busy}>
+                <option value="">the page changes</option>
+                {sections.map((h) => (
+                  <option key={h} value={h}>
+                    “{h}” changes
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button className={s.watchButton} type="button" onClick={onWatch} disabled={!!busy}>
+              {busy ? "Working…" : "Watch with Adena"}
+            </button>
+          </div>
+          <p className={s.watchFine} aria-live="polite">
+            {busy ? (
+              <span className={s.watchBusy}>{BUSY_TEXT[busy]}</span>
+            ) : (
+              <>Watching signs one call to the Belfry realm on onyx · fee {GNOT} GNOT in test tokens.</>
+            )}
+          </p>
+        </>
+      ) : (
+        <div className={s.receipt} aria-live="polite">
+          <p className={s.receiptHead}>
+            <span className={s.receiptMark}>Watching</span>
+            {watched.watch.section ? <>the “{watched.watch.section}” section of </> : null}
+            <b title={page}>{shortName}</b>
+          </p>
+          <p className={s.receiptMeta}>
+            watch #{watched.watch.id} · since block {fmt(watched.watch.height)}
+            {watched.sent ? (
+              <>
+                {" · tx "}
+                <a href={gnoscanTx(watched.sent.hash)} target="_blank" rel="noopener noreferrer" title={watched.sent.hash}>
+                  {short(watched.sent.hash)}
+                </a>
+              </>
+            ) : (
+              " · already on chain"
+            )}
+            {" · "}
+            <a href={gnowebUrl(BELFRY_REALM)} target="_blank" rel="noopener noreferrer">
+              read it in the realm
+            </a>
+          </p>
+
+          {linked ? (
+            <>
+              <a className={s.watchButton} href={linked.url} target="_blank" rel="noopener noreferrer">
+                Open @{site.bot} and press Start
+              </a>
+              <p className={s.watchFine}>
+                Code committed in block {fmt(linked.sent.height)} (tx{" "}
+                <a href={gnoscanTx(linked.sent.hash)} target="_blank" rel="noopener noreferrer" title={linked.sent.hash}>
+                  {short(linked.sent.hash)}
+                </a>
+                ). The bot links your chat only if this link&apos;s code hashes to it, and each link works once.
+              </p>
+            </>
+          ) : (
+            <>
+              <button className={s.watchButton} type="button" onClick={onLink} disabled={!!busy}>
+                {busy ? "Working…" : "Link Telegram"}
+              </button>
+              <p className={s.watchFine} aria-live="polite">
+                {busy ? (
+                  <span className={s.watchBusy}>{BUSY_TEXT[busy]}</span>
+                ) : (
+                  <>Pings go to Telegram. This signs a one-time code&apos;s hash onto the realm, fee {GNOT} GNOT, then opens the bot.</>
+                )}
+              </p>
+            </>
+          )}
+        </div>
+      )}
+      {error ? (
+        <p className={s.formError} role="alert">
+          {error.text}{" "}
+          {error.install ? (
+            <a href={INSTALL_URL} target="_blank" rel="noopener noreferrer">
+              Get Adena
+            </a>
+          ) : null}
+        </p>
+      ) : null}
+    </div>
+  );
+}

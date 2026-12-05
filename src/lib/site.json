@@ -2,5 +2,6 @@
   "name": "Belfry",
   "thesis": "When a transaction changes any Gno.land realm page, Belfry sends you the lines that changed — and the realm doesn't have to do a thing.",
   "lede": "Every realm page re-renders each block, so its numbers move constantly. Belfry ignores that noise and rings only when a line really changes, citing the block and the transaction.",
-  "themeColor": "#0b1020"
+  "themeColor": "#0b1020",
+  "bot": "realmwatch_test_bot"
 }

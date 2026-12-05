@@ -133,6 +133,10 @@ export async function callsTo(pkg: string, after: number, net: Network = ONYX, l
   return out.sort((a, b) => a.height - b.height);
 }
 
+/** A transaction on gnoscan (verified 2026-12-05 with the E-008 Post: block, func and fee shown). */
+export const gnoscanTx = (hash: string, net: Network = ONYX) =>
+  `https://gnoscan.io/transactions/details?txhash=${encodeURIComponent(hash)}&chainId=${net.chainId}`;
+
 export const gnowebUrl = (pagePath: string, net: Network = ONYX) => `${net.gnoweb}${pagePath.replace(/^gno\.land/, "")}`;
 
 /** The highest block the indexer has processed; the relay never reads calls past it. */

@@ -90,7 +90,7 @@ export function unquoteGo(body: string): string {
 /** Parses a qeval result such as `("text" string)`, `(true bool)` or `(3 int)`. */
 export function parseGnoValue(raw: string): string | boolean | number {
   const t = raw.trim();
-  const str = /^\("((?:[^"\\]|\\.)*)" string\)$/s.exec(t);
+  const str = /^\("((?:[^"\\]|\\[\s\S])*)" string\)$/.exec(t);
   if (str) return unquoteGo(str[1]);
   const b = /^\((true|false) bool\)$/.exec(t);
   if (b) return b[1] === "true";

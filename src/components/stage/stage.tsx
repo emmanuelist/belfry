@@ -8,6 +8,7 @@ import { Message, type Delivery } from "./message";
 import { Odometer } from "./odometer";
 import { PageCard } from "./page-card";
 import { Trace } from "./trace";
+import { WatchPanel } from "./watch";
 import s from "./stage.module.css";
 
 // The landing's live instrument (D-007). It starts from the server's read, then polls /api/live.
@@ -476,6 +477,7 @@ export function Stage({ demo, scene, heading, lede }: { demo: DemoState; scene: 
           ) : (
             <p className={s.fine}>Reads the page live from onyx-1. No wallet needed to look.</p>
           )}
+          <WatchPanel key={page} page={page} render={render} />
           {!isDemo ? (
             <button className={s.back} type="button" onClick={() => switchTo(DEMO_PAGE, DEMO_LIVE_AT).catch(() => {})}>
               Back to the bell spike page
