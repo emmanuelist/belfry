@@ -40,6 +40,8 @@ export type Ping = {
   calls: RealmCall[];
   diff: LineDiff;
   gnoweb: string;
+  /** New items from the realm's p/feed (whole-page watches only); shown instead of page lines. */
+  items?: FeedItem[];
   /** Set when the sweep found the change by re-reading: no call to this realm in (from, to]. */
   indirect?: { from: number; to: number; txs: ChainTx[] };
 };
@@ -64,7 +66,9 @@ export function pingText(p: Ping): string {
     ? [`block ${fmt(call.height)} · tx ${call.hash}`, `${call.func}() by ${call.caller}`]
     : [`block ${fmt(p.height)} · no direct call to this realm; found by re-reading the page`];
   if (p.calls.length > 1) proof.push(`(+${p.calls.length - 1} earlier call${p.calls.length > 2 ? "s" : ""} since the last ping)`);
-  const lines = [...p.diff.added.map((l) => `+ ${clip(l)}`), ...p.diff.removed.map((l) => `− ${clip(l)}`)];
+  const lines = p.items?.length
+    ? p.items.map((i) => `+ item #${i.id}: ${clip(i.title + (i.body ? ` — ${i.body}` : ""))}`)
+    : [...p.diff.added.map((l) => `+ ${clip(l)}`), ...p.diff.removed.map((l) => `− ${clip(l)}`)];
   const shown = lines.slice(0, MAX_PING_LINES);
   if (lines.length > shown.length) shown.push(`… and ${lines.length - shown.length} more lines`);
   return [head, ...proof, "", ...shown, "", p.gnoweb].join("\n");
@@ -81,6 +85,27 @@ function indirectProof(r: { from: number; to: number; txs: ChainTx[] }): string[
     out.push(`${r.txs.length} transactions in that range, none to this realm`);
   } else {
     out.push("no transactions in that range");
+  }
+  return out;
+}
+
+/* ---------------- p/feed ---------------- */
+
+export type FeedItem = { id: number; height: number; title: string; body: string };
+
+/** The machine form of p/feed's Encode: "id\theight\t\"title\"\t\"body\"" per line. Bad lines are skipped. */
+export function parseFeed(text: string): FeedItem[] {
+  const out: FeedItem[] = [];
+  for (const line of text.split("\n")) {
+    const f = line.split("\t");
+    if (f.length !== 4) continue;
+    const id = Number(f[0]);
+    const height = Number(f[1]);
+    const q = (s: string) => (s.length >= 2 && s.startsWith('"') && s.endsWith('"') ? unquoteGo(s.slice(1, -1)) : null);
+    const title = q(f[2]);
+    const body = q(f[3]);
+    if (!Number.isSafeInteger(id) || id <= 0 || !Number.isSafeInteger(height) || title === null || body === null) continue;
+    out.push({ id, height, title, body });
   }
   return out;
 }

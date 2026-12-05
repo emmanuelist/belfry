@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MAX_PING_LINES, parseGnoValue, parseLinkPayload, parseWatches, pingText, sectionOf, unquoteGo } from "./ping.ts";
+import { parseFeed, MAX_PING_LINES, parseGnoValue, parseLinkPayload, parseWatches, pingText, sectionOf, unquoteGo } from "./ping.ts";
 
 const page = ["# Bell spike", "", "Current height: 5", "", "## Notices", "", "- #1 a", "- #2 b", "", "### Old", "- x", "", "## Footer", "bye"].join("\n");
 
@@ -73,4 +73,12 @@ test("link payloads: address and code, nothing else", () => {
   assert.equal(parseLinkPayload("hello"), null);
   assert.equal(parseLinkPayload(`${a}_AbCdEf0123456789xyz extra`), null);
   assert.equal(`${a}_AbCdEf0123456789xyz1234`.length <= 64, true);
+});
+
+test("parseFeed reads p/feed lines and skips malformed ones", () => {
+  const text = ['1\t100\t"Market day"\t"Stalls \\"open\\"\\tlate"', "garbage", '2\tx\t"t"\t""', '3\t120\t"No body"\t""', ""].join("\n");
+  assert.deepEqual(parseFeed(text), [
+    { id: 1, height: 100, title: "Market day", body: 'Stalls "open"\tlate' },
+    { id: 3, height: 120, title: "No body", body: "" },
+  ]);
 });

@@ -14,7 +14,7 @@
 import { createHash } from "node:crypto";
 import { changed, diffLines, learnVolatile, onlyNumbersMoved, type LineDiff, type Volatile } from "./core/diff.ts";
 import { BELFRY_REALM, gnowebUrl, parsePagePath, type ChainTx, type RealmCall } from "./core/onyx.ts";
-import { parseGnoValue, parseLinkPayload, parseWatches, pingText, sectionOf, type Watch } from "./core/ping.ts";
+import { parseFeed, parseGnoValue, parseLinkPayload, parseWatches, pingText, sectionOf, type FeedItem, type Watch } from "./core/ping.ts";
 import type * as Db from "./db.ts";
 import type { Update } from "./telegram.ts";
 
@@ -88,6 +88,33 @@ export async function baseline(d: Deps, path: string): Promise<Db.Snapshot> {
   return d.db.saveSnapshot(d.sql, { path, render: r1, height: h1, volatile });
 }
 
+const FEED_PAGE = 50;
+
+/**
+ * Items the realm published through p/feed after `sinceHeight`, or null when it has no feed (or
+ * the read failed: the ping then falls back to page lines, so nothing is lost). The last item id
+ * seen is kept per realm so long feeds are read page by page from where the relay left off.
+ */
+export async function newFeedItems(d: Deps, pkg: string, sinceHeight: number): Promise<FeedItem[] | null> {
+  const key = `feed:${pkg}`;
+  let after = Number((await d.db.getState(d.sql, key)) ?? 0) || 0;
+  const all: FeedItem[] = [];
+  try {
+    for (;;) {
+      const items = parseFeed(String(parseGnoValue(await d.chain.qeval(pkg, `FeedSince(${after})`))));
+      all.push(...items);
+      if (items.length < FEED_PAGE) break;
+      after = items.at(-1)!.id;
+    }
+  } catch (err) {
+    const msg = (err as Error).message;
+    if (!/FeedSince not declared/.test(msg)) d.log(`feed read on ${pkg} failed, using page lines: ${msg.slice(0, 120)}`);
+    return null;
+  }
+  if (all.length) await d.db.setState(d.sql, key, String(all.at(-1)!.id));
+  return all.filter((i) => i.height > sinceHeight);
+}
+
 /** Sends one change to every chat of every watch whose section changed. Returns messages sent. */
 async function deliver(
   d: Deps,
@@ -147,8 +174,9 @@ export async function processPage(d: Deps, path: string, watches: Watch[], calls
   });
   d.log(`change ${path} at ${last.height} tx ${last.hash}: +${full.added.length} -${full.removed.length}`);
 
+  const items = !parsePagePath(path).sub && watches.some((w) => !w.section) ? await newFeedItems(d, parsePagePath(path).pkg, snap.height) : null;
   const sent = await deliver(d, path, watches, snap.render, render, vol, change.id, last.hash, (w, diff) =>
-    pingText({ page: path, section: w.section, height: last.height, calls, diff, gnoweb: gnowebUrl(path) }),
+    pingText({ page: path, section: w.section, height: last.height, calls, diff, gnoweb: gnowebUrl(path), items: w.section ? undefined : (items ?? undefined) }),
   );
   await d.db.saveSnapshot(d.sql, { path, render, height, volatile: [...vol] });
   return sent;
@@ -240,8 +268,9 @@ export async function sweep(d: Deps): Promise<number> {
     // A watch created after the last read does not get pinged for this change.
     const eligible = watches.filter((w) => w.path === path && w.height <= snap.height);
     const indirect = { from: snap.height, to: height, txs };
+    const items = !parsePagePath(path).sub && eligible.some((w) => !w.section) ? await newFeedItems(d, pkg, snap.height) : null;
     sent += await deliver(d, path, eligible, snap.render, render, vol, change.id, one?.hash ?? `range:${snap.height}-${height}`, (w, sdiff) =>
-      pingText({ page: path, section: w.section, height, calls: [], diff: sdiff, gnoweb: gnowebUrl(path), indirect }),
+      pingText({ page: path, section: w.section, height, calls: [], diff: sdiff, gnoweb: gnowebUrl(path), indirect, items: w.section ? undefined : (items ?? undefined) }),
     );
     await d.db.saveSnapshot(d.sql, { path, render, height, volatile: [...vol] });
   }

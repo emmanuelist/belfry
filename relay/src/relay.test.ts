@@ -80,7 +80,11 @@ function world() {
       render: async () => chain.render,
       calls: async (_pkg, after) => chain.calls.filter((c) => c.height > after),
       txs: async (after, upTo) => chain.txs.filter((x) => x.height > after && x.height <= upTo),
-      qeval: async (_pkg, expr) => chain.realm.get(expr) ?? '("" string)',
+      qeval: async (_pkg, expr) => {
+        const v = chain.realm.get(expr) ?? chain.realm.get("*") ?? '("" string)';
+        if (v.startsWith("THROW ")) throw new Error(v.slice(6));
+        return v;
+      },
     },
     tg: {
       send: async (chatId, text) => {
@@ -278,6 +282,41 @@ test("sweep: a watch created after the last read is not pinged for the change", 
   w.chain.txs = [ropeTx(139)];
   assert.equal(await sweep(w.deps), 0);
   assert.equal(w.changes.length, 1, "the change is still logged");
+});
+
+const feedOut = (rows: [number, number, string, string][]) =>
+  `(${JSON.stringify(rows.map(([id, h, ti, b]) => `${id}\t${h}\t${JSON.stringify(ti)}\t${JSON.stringify(b)}`).join("\n") + "\n")} string)`;
+
+test("feed: a whole-page watch gets the new item by name; a section watch keeps page lines", async () => {
+  const w = await ready();
+  const at = w.snaps.get(PAGE)!.height;
+  w.watches.set(2, { id: 2, owner: OWNER, height: 50, path: PAGE, section: "", active: true });
+  w.chain.realm.set("FeedSince(0)", feedOut([[1, at - 10, "Old", ""], [2, at + 5, "Lost goat", "near the mill\tby the well"]]));
+  w.chain.indexed = w.chain.height = 150;
+  w.chain.render = page(150, ["#1 a", "#2 Lost goat"]);
+  w.chain.calls = [call(at + 5, "FEEDTX")];
+  await tick(w.deps);
+  const whole = w.sent.find((s) => /item #2/.test(s.text));
+  const section = w.sent.find((s) => /· Notices changed/.test(s.text));
+  assert.ok(whole, "the whole-page watch names the item");
+  assert.match(whole!.text, /^\+ item #2: Lost goat — near the mill\tby the well$/m);
+  assert.doesNotMatch(whole!.text, /item #1/, "items before the last read are not repeated");
+  assert.ok(section && /^\+ - #2 Lost goat$/m.test(section.text));
+  assert.equal(w.state.get(`feed:${PAGE}`), "2");
+});
+
+test("feed: a realm without FeedSince, or a failed read, falls back to page lines", async () => {
+  for (const err of ["qeval error: name FeedSince not declared", "fetch failed"]) {
+    const w = await ready();
+    w.watches.set(1, { ...w.watches.get(1)!, section: "" });
+    w.chain.realm.set("*", `THROW ${err}`);
+    w.chain.indexed = w.chain.height = 150;
+    w.chain.render = page(150, ["#1 a", "#2 b"]);
+    w.chain.calls = [call(149)];
+    await tick(w.deps);
+    assert.equal(w.sent.length, 1, err);
+    assert.match(w.sent[0].text, /^\+ - #2 b$/m, err);
+  }
 });
 
 test("pending deliveries from a stopped run are retried", async () => {
