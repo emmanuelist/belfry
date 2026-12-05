@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { shortPath } from "@/lib/short";
 import { volatileTokenIndexes, type Volatile } from "@core/diff";
 import { plainLine } from "@core/md";
 import { Odometer } from "./odometer";
@@ -56,7 +57,7 @@ export function PageCard({
 }) {
   const name = page.split("/").pop() ?? page;
   const prefix = page.slice(0, page.length - name.length);
-  const short = prefix.length > 28 ? `${prefix.slice(0, 17)}…${prefix.slice(-8)}` : prefix;
+  const short = `gno.land/${shortPath(prefix)}`;
   const body = useRef<HTMLDivElement>(null);
   // A different page starts at its top, not at the previous page's scroll offset.
   useEffect(() => {

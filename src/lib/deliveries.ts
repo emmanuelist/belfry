@@ -70,3 +70,12 @@ export async function lastDelivery(path: string, txHash?: string): Promise<Deliv
     chats: Number(r.chats),
   };
 }
+
+/** When the relay last checked in (its heartbeat row in Neon, written every minute while it runs), or null. */
+export async function relayBeat(): Promise<string | null> {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is not set");
+  const rows = (await neon(url)`SELECT max(beat_at) AS beat_at FROM relay_heartbeat`) as { beat_at: Date | string | null }[];
+  const b = rows[0]?.beat_at;
+  return b ? iso(b) : null;
+}

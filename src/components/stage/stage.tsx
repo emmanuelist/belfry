@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode, type SubmitEvent } from "react";
 import { changed, diffLines, learnVolatile, onlyNumbersMoved } from "@core/diff";
-import { ChainError, DEMO_LIVE_AT, DEMO_PAGE, parsePagePath, type RealmCall } from "@core/onyx";
+import { ChainError, DEMO_LIVE_AT, DEMO_PAGE, gnowebUrl, parsePagePath, type RealmCall } from "@core/onyx";
 import type { DemoState } from "@/lib/demo";
 import { caption, clock, lag, Message, type FromTx, type PingView } from "./message";
 import type { Delivered } from "@/lib/deliveries";
@@ -300,7 +300,7 @@ export function Stage({
   );
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<{ text: string; gnoweb?: string } | null>(null);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const { canvas: canvasRef, ring, fireSpark, reduce } = useScene(stageRef);
@@ -485,7 +485,7 @@ export function Stage({
       const raw = input.trim();
       target = parsePagePath(raw.startsWith("gno.land/") || /^https?:/.test(raw) ? raw : `gno.land/r/${raw}`).path;
     } catch (err) {
-      setFormError((err as Error).message);
+      setFormError({ text: (err as Error).message });
       return;
     }
     await preview(target);
@@ -505,15 +505,38 @@ export function Stage({
       const code = err instanceof ChainError ? err.code : "unreachable";
       setFormError(
         code === "unknown_realm"
-          ? `No live realm at ${target.split(":")[0]} on onyx. Check the path in gnoweb.`
-          : code === "too_large"
-            ? "That page is larger than 256 KiB, more than Belfry reads."
-            : "Couldn't reach onyx just now. Try again in a moment.",
+          ? { text: `No live realm at ${target.split(":")[0]} on onyx.`, gnoweb: gnowebUrl(target.split(":")[0]) }
+          : { text: code === "too_large" ? "That page is larger than 256 KiB, more than Belfry reads." : "Couldn't reach onyx just now. Try again in a moment." },
       );
     } finally {
       setPending(false);
     }
   };
+
+  // ?realm= makes a preview shareable and survives Back: read once on arrival, then kept in step.
+  const urlSynced = useRef(false);
+  useEffect(() => {
+    const r = new URLSearchParams(location.search).get("realm");
+    if (!r) return;
+    let target: string;
+    try {
+      target = parsePagePath(r.startsWith("gno.land/") ? r : `gno.land/r/${r}`).path;
+    } catch {
+      return;
+    }
+    // the URL is outside React: arrival syncs the field from it once
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setInput(target.replace(/^gno\.land\/r\//, ""));
+    preview(target).catch(() => {});
+    // Arrival only: later previews write the URL, they don't read it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!urlSynced.current && page === DEMO_PAGE) return;
+    urlSynced.current = true;
+    const q = page === DEMO_PAGE ? "" : `?realm=${encodeURIComponent(page.replace(/^gno\.land\/r\//, "")).replace(/%2F/g, "/").replace(/%3A/g, ":")}`;
+    history.replaceState(history.state, "", `${location.pathname}${q}`);
+  }, [page]);
 
   const isDemo = page === DEMO_PAGE;
   // The relay's last real delivery, read on the server: the first screen's proof on a phone.
@@ -572,6 +595,8 @@ export function Stage({
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="gov/dao"
                 aria-label="Realm path on onyx, for example gov/dao"
+                aria-invalid={formError ? true : undefined}
+                aria-describedby={formError ? "preview-error" : undefined}
                 spellCheck={false}
                 autoCapitalize="none"
                 autoComplete="off"
@@ -582,8 +607,17 @@ export function Stage({
             </button>
           </form>
           {formError ? (
-            <p className={s.formError} role="alert">
-              {formError}
+            <p id="preview-error" className={s.formError} role="alert">
+              {formError.text}
+              {formError.gnoweb ? (
+                <>
+                  {" "}
+                  <a href={formError.gnoweb} target="_blank" rel="noopener noreferrer">
+                    Check the path in gnoweb
+                  </a>
+                  .
+                </>
+              ) : null}
             </p>
           ) : (
             <p className={s.fine}>Reads the page live from onyx-1. No wallet needed to look.</p>

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { Delivered } from "@/lib/deliveries";
 import { BELFRY_REALM, gnoscanTx, gnowebUrl } from "@core/onyx";
 import type { Watch } from "@core/ping";
 import {
@@ -12,18 +13,13 @@ import {
   type Sent,
 } from "@/lib/adena";
 import site from "@/lib/site.json";
+import { shortAddr, shortHash, shortPath } from "@/lib/short";
 import s from "./manage.module.css";
 
 // Your watches, read from the Belfry realm for the address Adena connects, and Unwatch for each.
 // A watch leaves the list only after the realm stops returning it (AGENTS rule 4).
 
 const fmt = (n: number) => new Intl.NumberFormat("en-US").format(n);
-const short = (h: string) =>
-  h.length > 16 ? `${h.slice(0, 8)}…${h.slice(-6)}` : h;
-const shortPath = (p: string) =>
-  p
-    .replace(/^gno\.land\/r\//, "")
-    .replace(/^(g1[0-9a-z]{4})[0-9a-z]+([0-9a-z]{4})\//, "$1…$2/");
 
 async function readMine(owner: string): Promise<Watch[]> {
   for (let i = 0; ; i++) {
@@ -38,6 +34,21 @@ async function readMine(owner: string): Promise<Watch[]> {
 }
 
 type Removed = { watch: Watch; sent: Sent };
+type Beat = { beatAt: string | null; now: string } | "error" | null;
+
+const clock = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(new Date(iso));
+
+/** The relay writes a heartbeat every minute while it runs. */
+function relayLine(b: Beat): { ok: boolean; text: string } | null {
+  if (b === null) return null;
+  if (b === "error") return { ok: false, text: "Couldn't read the relay's status just now." };
+  if (!b.beatAt) return { ok: false, text: "The relay has not checked in yet, so no pings are being sent." };
+  const ago = (Date.parse(b.now) - Date.parse(b.beatAt)) / 1000;
+  return ago < 180
+    ? { ok: true, text: "The relay is running: it checked in under 3 minutes ago, so changes ring as they happen." }
+    : { ok: false, text: `The relay is paused (last check-in ${clock(b.beatAt)} UTC), so no pings are being sent right now. The watches stay on chain.` };
+}
 
 const ADDRESS = /^g1[0-9a-z]{38}$/;
 
@@ -54,6 +65,34 @@ export function Manage() {
   // Looked up by address rather than connected: the list is shown, removing is not offered.
   const [readOnly, setReadOnly] = useState(false);
   const [lookup, setLookup] = useState("");
+  // Per watched page, the relay's newest delivery (undefined while reading, null when none).
+  const [rang, setRang] = useState<Record<string, Delivered | null | "error">>({});
+  const [beat, setBeat] = useState<Beat>(null);
+  // Without the extension, Connect can't work: say so before anything is pressed.
+  const [noWallet, setNoWallet] = useState<null | "touch" | "desktop">(null);
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      if (!window.adena) setNoWallet(matchMedia("(pointer: coarse)").matches ? "touch" : "desktop");
+    }, 1500);
+    return () => window.clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    if (!watches?.length) return;
+    let live = true;
+    fetch("/api/relay", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error())))
+      .then((b: { beatAt: string | null; now: string }) => live && setBeat(b))
+      .catch(() => live && setBeat("error"));
+    for (const path of new Set(watches.map((w) => w.path))) {
+      fetch(`/api/delivery?path=${encodeURIComponent(path)}`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error())))
+        .then((j: { delivery: Delivered | null }) => live && setRang((m) => ({ ...m, [path]: j.delivery })))
+        .catch(() => live && setRang((m) => ({ ...m, [path]: "error" })));
+    }
+    return () => {
+      live = false;
+    };
+  }, [watches]);
 
   const report = (err: unknown) => {
     if (err instanceof WalletError)
@@ -81,7 +120,11 @@ export function Manage() {
 
   const onLookup = async (e: React.FormEvent) => {
     e.preventDefault();
-    const a = lookup.trim().toLowerCase();
+    await lookUp(lookup);
+  };
+
+  const lookUp = async (raw: string) => {
+    const a = raw.trim().toLowerCase();
     if (!ADDRESS.test(a)) {
       setError({
         text: "That isn't a Gno address. It starts with g1 and has 40 characters.",
@@ -95,6 +138,7 @@ export function Manage() {
       setAddress(a);
       setReadOnly(true);
       setRemoved(null);
+      history.replaceState(history.state, "", `${location.pathname}?address=${a}`);
     } catch (err) {
       report(err);
     } finally {
@@ -102,7 +146,18 @@ export function Manage() {
     }
   };
 
+  // ?address= makes a lookup shareable: read on arrival (the URL is outside React), written on each lookup.
+  useEffect(() => {
+    const a = new URLSearchParams(location.search).get("address");
+    if (!a) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLookup(a);
+    lookUp(a);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const reset = () => {
+    history.replaceState(history.state, "", location.pathname);
     setAddress(null);
     setWatches(null);
     setRemoved(null);
@@ -146,26 +201,39 @@ export function Manage() {
     <div className={s.manage}>
       {!address ? (
         <div className={s.connect}>
-          <button
-            type="button"
-            className={s.primary}
-            onClick={onConnect}
-            disabled={busy !== null}
-          >
-            {busy === "connect" ? "Connecting…" : "Connect Adena"}
-          </button>
-          <p className={s.fine}>
-            Reads the watches your address holds in the Belfry realm. Connecting
-            signs nothing.
-          </p>
+          {noWallet === "touch" ? (
+            <p className={s.fine}>
+              Removing a watch signs with the Adena wallet extension, which runs in a desktop browser. On this phone
+              you can look up any address&apos;s watches below.
+            </p>
+          ) : noWallet === "desktop" ? (
+            <>
+              <a className={s.primary} href={INSTALL_URL} target="_blank" rel="noopener noreferrer">
+                Get Adena
+              </a>
+              <p className={s.fine}>
+                Connecting reads your own watches and lets you remove them; it needs the Adena extension. Install it,
+                then reload this page, or look up any address below.
+              </p>
+            </>
+          ) : (
+            <>
+              <button type="button" className={s.primary} onClick={onConnect} disabled={busy !== null}>
+                {busy === "connect" ? "Connecting…" : "Connect Adena"}
+              </button>
+              <p className={s.fine}>Reads the watches your address holds in the Belfry realm. Connecting signs nothing.</p>
+            </>
+          )}
           <form className={s.lookup} onSubmit={onLookup} noValidate>
             <label className={s.lookupLabel} htmlFor="lookup">
-              Or look up any address, read-only
+              {noWallet === "touch" ? "Look up an address, read-only" : "Or look up any address, read-only"}
             </label>
             <div className={s.lookupRow}>
               <input
                 id="lookup"
                 className={s.lookupInput}
+                aria-invalid={error && !address ? true : undefined}
+                aria-describedby={error && !address ? "watches-error" : undefined}
                 value={lookup}
                 onChange={(e) => {
                   setLookup(e.target.value);
@@ -192,7 +260,7 @@ export function Manage() {
             Watches held by{" "}
             <b
               title={address}
-            >{`${address.slice(0, 10)}…${address.slice(-6)}`}</b>
+            >{shortAddr(address)}</b>
             , read from the{" "}
             <a
               href={gnowebUrl(BELFRY_REALM)}
@@ -209,6 +277,11 @@ export function Manage() {
               {readOnly ? "Look up another" : "Disconnect"}
             </button>
           </p>
+          {watches?.length && relayLine(beat) ? (
+            <p className={relayLine(beat)!.ok ? s.relayOk : s.relayOff} role="status">
+              {relayLine(beat)!.text}
+            </p>
+          ) : null}
           {removed ? (
             <p className={s.done} aria-live="polite">
               Removed watch #{removed.watch.id} on{" "}
@@ -220,7 +293,7 @@ export function Manage() {
                 rel="noopener noreferrer"
                 title={removed.sent.hash}
               >
-                {short(removed.sent.hash)}
+                {shortHash(removed.sent.hash)}
               </a>
               ).
             </p>
@@ -244,6 +317,15 @@ export function Manage() {
                         ? `the “${w.section}” section`
                         : "the whole page"}{" "}
                       · watch #{w.id} · since block {fmt(w.height)}
+                    </span>
+                    <span className={s.meta}>
+                      {rang[w.path] === undefined
+                        ? "Reading the relay's log…"
+                        : rang[w.path] === "error"
+                          ? "Couldn't read the relay's log for this page."
+                          : rang[w.path]
+                            ? `page last rang at block ${fmt((rang[w.path] as Delivered).block)}, ${clock((rang[w.path] as Delivered).sentAt)} UTC`
+                            : "no ping sent for this page yet"}
                     </span>
                   </div>
                   {readOnly ? null : (
@@ -281,7 +363,7 @@ export function Manage() {
         </>
       )}
       {error ? (
-        <p className={s.error} role="alert">
+        <p id="watches-error" className={s.error} role="alert">
           {error.text}{" "}
           {error.install ? (
             <a href={INSTALL_URL} target="_blank" rel="noopener noreferrer">

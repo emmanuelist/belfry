@@ -3,6 +3,7 @@
 // written by hand except the words around the values.
 
 import Link from "next/link";
+import { shortAddr, shortPath } from "@/lib/short";
 import { plainText } from "@core/md";
 import { maskLine } from "@core/diff";
 import { BELFRY_REALM, DEMO_LIVE_AT, DEMO_PAGE, gnoscanTx, gnowebUrl } from "@core/onyx";
@@ -13,14 +14,6 @@ import site from "@/lib/site.json";
 import s from "./home.module.css";
 
 const fmt = (n: number) => new Intl.NumberFormat("en-US").format(n);
-const who = (a: string) => `${a.slice(0, 8)}…${a.slice(-4)}`;
-/** gno.land/r/g1hfk4…/bellspike: long addresses in a path shortened, the rest kept. */
-const tail = (path: string) =>
-  path
-    .replace(/^gno\.land\//, "")
-    .split("/")
-    .map((p) => (/^g1[0-9a-z]{38}$/.test(p) ? `${p.slice(0, 7)}…` : p))
-    .join("/");
 
 /**
  * The line whose number moves by itself. From the learned mask when the server's read learned one;
@@ -68,7 +61,7 @@ export function Home({ demo, watches }: { demo: DemoState; watches: WatchSummary
                   <span className={s.k}>Watch</span>(&quot;…/{w.path.split("/").pop()}&quot;
                   {w.section ? `, "${w.section}"` : ""}) <span className={s.arrow}>→</span>{" "}
                   <span className={s.ok}>
-                    watch #{w.id} at block {fmt(w.height)} by <span className={s.nw}>{who(w.owner)}</span>
+                    watch #{w.id} at block {fmt(w.height)} by <span className={s.nw}>{shortAddr(w.owner)}</span>
                   </span>
                 </p>
               ) : null}
@@ -159,7 +152,7 @@ export function Home({ demo, watches }: { demo: DemoState; watches: WatchSummary
                       <tr key={r.path}>
                         <td>
                           <a href={gnowebUrl(r.path)} target="_blank" rel="noopener noreferrer" title={r.path}>
-                            {tail(r.path)
+                            {shortPath(r.path)
                               .split("/")
                               .map((seg, i) => (
                                 <span key={i}>

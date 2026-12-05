@@ -120,7 +120,8 @@
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "hero" "trace" "form" "col";
+  /* phone: the proof first (the page and its ping), then the actions, then the history (user, 2026-12-05) */
+  grid-template-areas: "hero" "col" "form" "trace";
   gap: 1.5rem;
   /* the phone scene is ~100vw tall; the headline starts over its faded foot */
   padding: min(100vw - 7rem, 36svh) 1rem 1.5rem;
@@ -401,10 +402,21 @@
   font: var(--text-code) / var(--text-code--line-height) var(--font-mono);
   color: var(--color-text-muted);
   overflow-wrap: anywhere;
-  max-height: 32rem;
+  /* phone: a short box, so most swipes move the page rather than the card */
+  max-height: min(32rem, 50svh);
   overflow-y: auto;
 }
+@media (min-width: 64rem) { .md { max-height: 32rem; } }
 .md > div { min-height: 0.8em; }
+/* lines scrolling under the pinned row fade out instead of showing half a line */
+.pinned::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 1rem;
+  background: linear-gradient(oklch(0.15 0.03 269.6), oklch(0.15 0.03 269.6 / 0));
+  pointer-events: none;
+}
 .pinned {
   position: sticky;
   top: -0.75rem;
@@ -634,6 +646,14 @@
 .chip:disabled { cursor: progress; opacity: 0.6; }
 
 /* ---------- odometer ---------- */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .odo { display: inline-flex; font-variant-numeric: tabular-nums; color: var(--color-text); }
 .odoD { display: inline-block; height: 1.2em; overflow: hidden; line-height: 1.2em; }
 .odoD > span { display: block; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }

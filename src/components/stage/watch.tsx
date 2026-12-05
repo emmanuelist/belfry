@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { shortHash, shortPath } from "@/lib/short";
 import { BELFRY_REALM, gnoscanTx, gnowebUrl } from "@core/onyx";
 import type { Watch as WatchRow } from "@core/ping";
 import { call, connect, INSTALL_URL, linkCode, WalletError, type Sent } from "@/lib/adena";
@@ -12,7 +13,6 @@ import s from "./stage.module.css";
 // the realm itself returns the new row (AGENTS rule 4, DESIGN-RULES §2).
 
 const fmt = (n: number) => new Intl.NumberFormat("en-US").format(n);
-const short = (h: string) => (h.length > 16 ? `${h.slice(0, 8)}…${h.slice(-6)}` : h);
 
 /** The page's headings, in order and without repeats: the sections a watch can narrow to. */
 export function headingsOf(render: string | null): string[] {
@@ -78,7 +78,7 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
   };
   const name = page.replace(/^gno\.land\/r\//, "");
   // The same short form as the page card: an address-length namespace loses its middle.
-  const shortName = name.replace(/^(g1[0-9a-z]{4})[0-9a-z]+([0-9a-z]{7})\//, "$1…$2/");
+  const shortName = shortPath(page);
 
   const report = (err: unknown) => {
     if (err instanceof WalletError) setError({ text: err.message, install: err.kind === "missing" });
@@ -203,7 +203,7 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
               <>
                 {" · tx "}
                 <a href={gnoscanTx(watched.sent.hash)} target="_blank" rel="noopener noreferrer" title={watched.sent.hash}>
-                  {short(watched.sent.hash)}
+                  {shortHash(watched.sent.hash)}
                 </a>
               </>
             ) : (
@@ -223,7 +223,7 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
               <p className={s.watchFine}>
                 Code committed on chain{linked.sent.height ? ` in block ${fmt(linked.sent.height)}` : ""} (tx{" "}
                 <a href={gnoscanTx(linked.sent.hash)} target="_blank" rel="noopener noreferrer" title={linked.sent.hash}>
-                  {short(linked.sent.hash)}
+                  {shortHash(linked.sent.hash)}
                 </a>
                 ). Press Start in @{site.bot}: it links your chat only if this link&apos;s code hashes to it, and each link works once.
               </p>

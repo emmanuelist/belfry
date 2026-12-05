@@ -1,4 +1,5 @@
 import { gnoscanTx, gnowebUrl, type RealmCall } from "@core/onyx";
+import { shortAddr, shortHash } from "@/lib/short";
 import type { Delivered } from "@/lib/deliveries";
 import { plainText } from "@core/md";
 import s from "./stage.module.css";
@@ -19,8 +20,6 @@ export type PingView =
   | null;
 
 const fmt = (n: number) => new Intl.NumberFormat("en-US").format(n);
-const short = (h: string) => (h.length > 16 ? `${h.slice(0, 8)}…${h.slice(-6)}` : h);
-const who = (a: string | null | undefined) => (a ? `${a.slice(0, 8)}…${a.slice(-4)}` : "");
 export const clock = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" }).format(new Date(iso));
 
@@ -115,15 +114,15 @@ export function Message({ id, page, view, arriveKey, stampKey }: { id?: string; 
       <footer className={s.slipFoot}>
         <span className={s.slipFacts}>
           <span>
-            {f.func ? `${f.func}()${f.caller ? ` by ${who(f.caller)}` : ""}` : "no call to this realm: found by re-reading the page"}
+            {f.func ? `${f.func}()${f.caller ? ` by ${shortAddr(f.caller)}` : ""}` : "no call to this realm: found by re-reading the page"}
           </span>
           {f.tx ? (
             <span>
               {"tx "}
               <a href={gnoscanTx(f.tx)} target="_blank" rel="noopener noreferrer" title={f.tx}>
-                {short(f.tx)}
+                {shortHash(f.tx)}
               </a>
-              {!f.func && f.caller ? ` from ${who(f.caller)}` : ""}
+              {!f.func && f.caller ? ` from ${shortAddr(f.caller)}` : ""}
             </span>
           ) : null}
           {view.kind === "delivered" ? <span>{`${view.d.chats} ${view.d.chats === 1 ? "chat" : "chats"}`}</span> : null}

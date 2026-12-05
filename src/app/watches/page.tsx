@@ -11,7 +11,7 @@ export default function WatchesPage() {
   return (
     <Shell>
       <h1>Your watches</h1>
-      <p>Each watch is a row in the Belfry realm on onyx-1, owned by the address that made it. Only that address can remove it.</p>
+      <p>Each watch is a row in the Belfry realm on onyx‑1, owned by the address that made it. Only that address can remove it.</p>
       <Manage />
     </Shell>
   );
