@@ -28,7 +28,7 @@ Deadline source: https://dorahacks.io/hackathon/gnome-tavern/detail (captured in
 - [ ] Relay running continuously from 2026-12-08 (clear the scale override, D-006)
 - [ ] Telegram link flow (site + realm + bot built; signing and read-back verified E-009; a site-linked chat receiving a ping still to verify, needs a Telegram client): the site issues a one-time code, the bot receives it, the realm's `Link` commits its sha256; an unlinked chat gets nothing. Done when a linked chat receives a ping for a watch made from the site
 - [x] Watch from the site with Adena (E-009, e85231f): sign a `Watch` tx on onyx, read the realm back before showing success. Done when a watch made from the deployed site appears in the realm's Render
-- [ ] Signature component: the delivered ping (realm page, block, tx, caller, changed lines) rendered from a real delivery in Neon, three variants, the strongest kept
+- [x] Signature component (E-010, D-009, 8b7c810): the delivered ping (realm page, block, tx, caller, changed lines) rendered from a real delivery in Neon, three variants, the strongest kept
 
 ### M2 · Core claim
 - placeholder

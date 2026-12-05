@@ -21,6 +21,7 @@ session has to re-derive it or trust training data. Read before touching an inte
 | Chain height | `GET /status` → `result.sync_info.latest_block_height` | Onyx blocks ~3–4 s apart in the samples | 2026-12-04 |
 | Tx by hash | `GET /tx?hash=0x<hex of the base64 hash>` | Used for evidence captures | 2026-12-04 |
 | Tx on gnoscan | `https://gnoscan.io/transactions/details?txhash=<base64 url-encoded, or hex>&chainId=onyx-1` | Both forms show block, func and fee (checked with E-008 and E-009 txs) | 2026-12-05 |
+| Block time | RPC `block` with `params:["<height>"]` → `result.block.header.time` (RFC 3339, nanoseconds) | Block 1636626 → 2026-12-05T06:13:45.783813699Z, used for the slip's "after the block" | 2026-12-05 |
 | Indexer | GraphQL `getTransactions(where:{ block_height:{gt:N}, messages:{ value:{ MsgCall:{ pkg_path:{ eq:"…" } } } } }, limit)` with fragment `... on MsgCall { caller func pkg_path args }`; also `getBlocks`, `latestBlockHeight`, and GraphQL **subscriptions** `getTransactions` / `getBlocks` | Filters direct MsgCalls only; MsgRun and cross-realm effects need a sweep | 2026-12-04 |
 | Deploy | `gnokey maketx addpkg -pkgdir . -pkgpath gno.land/r/<addr>/<name> -gas-fee 1000000ugnot -gas-wanted 20000000 -max-deposit 10000000ugnot -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <key>` | ~4.4M gas for a small realm | E-001 |
 | Call | `gnokey maketx call -pkgpath … -func Post -args "…" -gas-fee 1000000ugnot -gas-wanted 5000000 -chainid onyx-1 -remote … <key>` | | E-002 |

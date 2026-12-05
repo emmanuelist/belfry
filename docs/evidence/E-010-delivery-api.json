@@ -1,0 +1,17 @@
+{
+  "delivery": {
+    "path": "gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/bellspike",
+    "block": 1636626,
+    "txHash": "f6ZJp/lW2AjobTNPdi7KJBSzJVnJYGFsC9OQmR8m1O4=",
+    "caller": "g1qm9x5kr0w7ujckwxhyfhs46wlwrna09sux0tra",
+    "func": "Post",
+    "added": [
+      "- #7 Relay v1 test 3: delivered by the deployed daemon (by g1qm9x5kr0…)"
+    ],
+    "removed": [],
+    "blockAt": "2026-12-05T06:13:45.783813699Z",
+    "detectedAt": "2026-12-05T06:13:50.421Z",
+    "sentAt": "2026-12-05T06:13:50.634Z",
+    "chats": 1
+  }
+}

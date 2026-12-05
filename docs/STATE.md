@@ -1,9 +1,9 @@
 # State
-_Last verified: 2026-12-05 07:10 UTC at the Adena commits_
+_Last verified: 2026-12-05 07:35 UTC at the slip commit (8b7c810)_
 
 **Thesis:** When a transaction changes any Gno.land realm page, Belfry sends you the lines that changed — and the realm doesn't have to do a thing.
 **Milestone:** M1 · Walking skeleton (checkpoint 2026-12-10 02:19 UTC); M0 done 2026-12-05 · **Deadline:** 2026-12-18 01:00 UTC (internal target 2026-12-17 01:00 UTC)
-**Next action:** close the Telegram link item: a chat linked from the site receives a ping (needs Telegram Web in the demo browser profile, user logs in once when the recording rig is ready); then the signature component (PLAN M1 item 7)
+**Next action:** close the last M1 item: a chat linked from the site receives a ping. It needs Telegram Web in the demo browser profile; the user logs in once. Then stop for the user to confirm M1 closed
 **Blocked on:** nothing
 
 ## Works (verified this session)
@@ -17,6 +17,7 @@ _Last verified: 2026-12-05 07:10 UTC at the Adena commits_
 | Relay v1 from the deployed daemon: Post on bellspike → masked diff → Telegram message citing block + full tx, logged `sent` in Neon; chat linked via on-chain `Link` hash | Post at 1636626, message 7; 35 relay tests | E-008 |
 | Landing in production on live onyx: server-rendered realm page with learned mask, history trace, live strike on a real Post ~2 s after confirmation | E-007; ui-audit on https://belfry-sandy.vercel.app (no FAIL) | E-007 |
 | Design direction locked: live prototype reads onyx and picked up a real Post (block 1632159) | prototype v2 in internal/design/proto, screenshots at 375/1440 | D-007 |
+| Signature component: the ping slip shows the relay's real last delivery (received 06:13:50 UTC, 4.9 s after block 1,636,626, 1 chat), server-rendered; no chat ids in the HTML | production HTML + /api/delivery; 320–1920 no overflow; ui-audit no FAIL | E-010, D-009 |
 | Watch and Link from the deployed site with Adena: realm read back before success; decline handled | demo wallet, watch 3 in the realm Render | E-009 |
 | `belfry` realm v0: Watch/Unwatch/Link, Render directory, `WatchesAfter` for the relay; 6 tests incl. failure paths | `npm run gno:test`; Watch tx read back on onyx | E-004 |
 
@@ -32,7 +33,8 @@ _Last verified: 2026-12-05 07:10 UTC at the Adena commits_
 ## Broken or unverified
 - Realm Render says "1 pages" (plural); fix in realm v1 (realms are immutable)
 - Indirect-change sweep pings nobody yet: v1 learns volatile tokens and logs indirect changes only (M2, D-002)
-- Landing's message bubble is a preview built from the tx, labelled so, until the relay logs deliveries
+- A live strike's sending → delivered on production is built but not yet exercised against a new Post (the daemon is at 0)
+- ui-audit WARNs: slip visible at ~2.3–2.7 s unthrottled; one run showed desktop CLS 0.051 (UI pass)
 - Relay held at 0 instances to save Hobby quota; must run continuously from 2026-12-08 (D-006)
 - A chat linked from the site (not gnokey) receiving a ping: not yet verified; needs a Telegram client
 - Desktop 1280×800 and 1366×768: the trace now starts ~40 px below the fold (watch panel added)
