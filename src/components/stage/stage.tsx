@@ -22,6 +22,7 @@ const POLL_MS = 2000;
 /** A call this many blocks old or newer is news; older ones were missed by a cached read. */
 const FRESH_BLOCKS = 4;
 const fmt = (n: number) => new Intl.NumberFormat("en-US").format(n);
+const day = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(iso));
 const utc = (d: Date) =>
   `${new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" }).format(d)} UTC`;
 
@@ -577,7 +578,7 @@ export function Stage({
             <a className={s.proof} href="#ping">
               <span className={s.proofDot} aria-hidden="true" />
               <span>
-                Last ping received <time dateTime={proof.at}>{clock(proof.at)}</time> UTC, <b>{proof.secs}{"\u00a0"}s</b> after block{" "}
+                Last ping received <time dateTime={proof.at}>{day(proof.at)}, {clock(proof.at)}</time> UTC, <b>{proof.secs}{"\u00a0"}s</b> after block{" "}
                 {fmt(proof.block)}
               </span>
               <span className={s.proofGo} aria-hidden="true">↓</span>
@@ -592,7 +593,7 @@ export function Stage({
               gno.land/r/
               <input
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                onChange={(e) => setInput(e.target.value.replace(/^\s*(?:https?:\/\/[^/\s]+\/|gno\.land\/)?r\//, ""))}
                 placeholder="gov/dao"
                 aria-label="Realm path on onyx, for example gov/dao"
                 aria-invalid={formError ? true : undefined}
@@ -622,26 +623,26 @@ export function Stage({
           ) : (
             <p className={s.fine}>Reads the page live from onyx-1. No wallet needed to look.</p>
           )}
-          {watched.filter((w) => w !== page).length ? (
+          {watched.length ? (
             <div className={s.chips}>
               <span className={s.chipsLabel}>Watched now</span>
-              {watched
-                .filter((w) => w !== page)
-                .map((w) => (
-                  <button
-                    key={w}
-                    type="button"
-                    className={s.chip}
-                    title={w}
-                    disabled={pending}
-                    onClick={() => {
-                      setInput(w.replace(/^gno\.land\/r\//, ""));
-                      preview(w).catch(() => {});
-                    }}
-                  >
-                    {w.split("/").pop()}
-                  </button>
-                ))}
+              {watched.map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  className={s.chip}
+                  title={w}
+                  aria-pressed={w === page}
+                  disabled={pending}
+                  onClick={() => {
+                    if (w === page) return;
+                    setInput(w.replace(/^gno\.land\/r\//, ""));
+                    preview(w).catch(() => {});
+                  }}
+                >
+                  {w.split("/").pop()}
+                </button>
+              ))}
             </div>
           ) : null}
           <WatchPanel key={page} page={page} render={render} />
@@ -692,7 +693,19 @@ export function Stage({
             className={s.replay}
             type="button"
             disabled={!view}
-            onClick={() => view && strike(view, true)}
+            onClick={() => {
+              if (!view) return;
+              // The strike happens on the card and the slip: bring them into view first when they're off screen.
+              const col = colRef.current;
+              if (col) {
+                const r = col.getBoundingClientRect();
+                if (r.bottom < 0 || r.top > innerHeight - 120) {
+                  const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+                  col.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+                }
+              }
+              strike(view, true);
+            }}
           >
             {view ? "Replay the last real change" : "No change on this page to replay yet"}
           </button>

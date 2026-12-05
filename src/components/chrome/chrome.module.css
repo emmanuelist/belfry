@@ -54,7 +54,7 @@
 .page p { margin: 0; }
 .page ul { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.5rem; list-style: disc; }
 .page li::marker { color: var(--color-bronze); }
-.page a { color: var(--color-text); }
+.page a { color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }
 .page a:hover { color: var(--color-lit); }
 .page code { font: 400 0.9em var(--font-mono); color: var(--color-text); }
 .draft {

@@ -335,6 +335,9 @@
 .watchFine a, .receiptMeta a, .formError a { color: var(--color-text-muted); text-decoration: underline; text-underline-offset: 3px; }
 .watchFine a:hover, .receiptMeta a:hover, .formError a:hover { color: var(--color-lit); }
 .watchBusy { color: var(--color-text-muted); }
+/* the relay is not sending: said where the visitor decides to watch, with a hollow (not ignored-moonlight) dot */
+.watchPaused { position: relative; margin-top: 0.75rem; padding-left: 1rem; font-size: var(--text-small); color: var(--color-text-muted); }
+.watchPaused::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 0.5rem; height: 0.5rem; border: 1.5px solid var(--color-text-muted); border-radius: 50%; box-sizing: border-box; }
 .watchBusy::before {
   content: "";
   display: inline-block;
@@ -548,7 +551,8 @@
 }
 .slipFacts { display: flex; flex-wrap: wrap; gap: 0 1.25ch; }
 .slipFacts > span + span { white-space: nowrap; }
-.slipFoot a { color: var(--ink); text-underline-offset: 3px; }
+.slipFoot a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.slipFoot a.slipPage { text-decoration: none; }
 .slipPage {
   display: inline-flex;
   align-items: center;
@@ -650,6 +654,7 @@
 }
 @media (hover: hover) and (pointer: fine) { .chip:hover:not(:disabled) { border-color: var(--color-bronze); color: var(--color-text); } }
 .chip:disabled { cursor: progress; opacity: 0.6; }
+.chip[aria-pressed="true"] { border-color: var(--color-bronze); color: var(--color-text); cursor: default; }
 
 /* press feedback on every secondary control: a small, quick give */
 .chip, .replay, .sound, .back { transition: transform 160ms var(--ease-ring), border-color 0.15s, color 0.15s; }

@@ -13,6 +13,8 @@ import s from "./stage.module.css";
 // the realm itself returns the new row (AGENTS rule 4, DESIGN-RULES §2).
 
 const fmt = (n: number) => new Intl.NumberFormat("en-US").format(n);
+const when = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(new Date(iso));
 
 /** The page's headings, in order and without repeats: the sections a watch can narrow to. */
 export function headingsOf(render: string | null): string[] {
@@ -60,14 +62,43 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
   // The extension injects window.adena shortly after load. Without it (a phone, or a browser
   // without the extension), say so before the visitor presses the button.
   // A touch device can't run the extension, so it gets a way to carry the page to a desktop instead.
-  const [noWallet, setNoWallet] = useState<null | "touch" | "desktop">(null);
+  // "checking" until we know, so the button never offers an action it is about to swap out.
+  const [noWallet, setNoWallet] = useState<"checking" | null | "touch" | "desktop">("checking");
   const [copied, setCopied] = useState<null | "ok" | "failed">(null);
   useEffect(() => {
-    const t = window.setTimeout(() => {
-      if (!window.adena) setNoWallet(matchMedia("(pointer: coarse)").matches ? "touch" : "desktop");
-    }, 1500);
+    const started = Date.now();
+    let t = 0;
+    const check = () => {
+      if (window.adena) setNoWallet(null);
+      else if (matchMedia("(pointer: coarse)").matches) setNoWallet("touch");
+      else if (Date.now() - started >= 1500) setNoWallet("desktop");
+      else t = window.setTimeout(check, 250);
+    };
+    t = window.setTimeout(check, 0);
     return () => window.clearTimeout(t);
   }, []);
+  // Whether the relay is sending pings right now: its heartbeat, read once (GET /api/relay).
+  const [paused, setPaused] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/relay", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b: { beatAt: string | null; now: string } | null) => {
+        if (!live || !b) return;
+        if (!b.beatAt || Date.parse(b.now) - Date.parse(b.beatAt) > 180_000) setPaused(b.beatAt ?? "");
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  const pausedNote =
+    paused === null ? null : (
+      <p className={s.watchPaused} role="status">
+        Pings are paused: Belfry&apos;s relay {paused ? <>last checked in {when(paused)} UTC</> : <>has not checked in</>}. Watches
+        made now stay on chain and ring once it runs again.
+      </p>
+    );
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(location.origin + "/");
@@ -169,7 +200,7 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
                 Get Adena
               </a>
             ) : (
-              <button className={s.watchButton} type="button" onClick={onWatch} disabled={!!busy}>
+              <button className={s.watchButton} type="button" onClick={onWatch} disabled={!!busy || noWallet === "checking"}>
                 {busy ? "Working…" : "Watch with Adena"}
               </button>
             )}
@@ -189,9 +220,11 @@ export function WatchPanel({ page, render }: { page: string; render: string | nu
               <>Watching signs one call to the Belfry realm on onyx. Adena shows the test-GNOT fee before you approve.</>
             )}
           </p>
+          {pausedNote}
         </>
       ) : (
         <div className={s.receipt} aria-live="polite">
+          {pausedNote}
           <p className={s.receiptHead}>
             <span className={s.receiptMark}>Watching</span>
             {watched.watch.section ? <>the “{watched.watch.section}” section of </> : null}

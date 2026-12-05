@@ -82,7 +82,7 @@
 .nw { white-space: nowrap; }
 .arrow { color: var(--color-text-faint); padding-inline: 0.25rem; }
 .note { display: block; margin-top: 0.25rem; color: var(--color-text-faint); }
-.note a { color: var(--color-text-muted); }
+.note a { color: var(--color-text-muted); text-decoration: underline; text-underline-offset: 3px; }
 .lit { color: var(--color-lit); }
 .tableCap { font-size: var(--text-small); }
 .table {
@@ -108,7 +108,8 @@
 }
 .since { display: none; }
 @media (min-width: 30rem) { .since { display: table-cell; } }
-.table a { color: var(--color-text); }
+/* a row's page link: one line tall to the eye, a 44 px tap area */
+.table a { display: inline-block; padding: 0.8125rem 0; margin: -0.8125rem 0; color: var(--color-text); }
 .table a:hover { color: var(--color-lit); }
 .tag {
   margin-left: 0.5rem;
@@ -129,7 +130,7 @@
 }
 .limits b { color: var(--color-text); font-weight: 600; }
 .limits a,
-.manage a { color: var(--color-text); }
+.manage a { color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }
 .limits a:hover,
 .manage a:hover { color: var(--color-lit); }
 .manage { margin: 0; max-width: 65ch; font-size: var(--text-small); color: var(--color-text-faint); }
