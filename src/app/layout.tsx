@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { Gloock, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import site from "@/lib/site.json";
 import "./globals.css";
+
+// Display, text and chain values (D-007). All three are OFL, self-hosted by next/font.
+const gloock = Gloock({ weight: "400", subsets: ["latin"], variable: "--font-gloock", display: "swap" });
+const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 // Absolute URLs for the link-preview image: production, each Vercel preview, and locally.
 const host =
@@ -19,7 +25,7 @@ export const viewport: Viewport = { themeColor: site.themeColor };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${gloock.variable} ${hanken.variable} ${jetbrains.variable}`}>
       <body className="antialiased">{children}</body>
     </html>
   );

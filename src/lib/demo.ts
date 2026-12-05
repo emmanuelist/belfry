@@ -1,0 +1,52 @@
+// The first screen's live object, read on the server so it is in the first HTML (DESIGN-RULES
+// section 15): the demo realm's page, its height, every call since it went live, and the tokens
+// that move on their own. Cached about once a minute; the client takes over and polls.
+
+import { cacheLife } from "next/cache";
+import { learnVolatile } from "@core/diff";
+import { callsTo, chainHeight, DEMO_LIVE_AT, DEMO_PAGE, ONYX, parsePagePath, renderPage, type RealmCall } from "@core/onyx";
+
+export type PageRead = {
+  page: string;
+  height: number;
+  render: string;
+  /** Keys from learnVolatile; serialisable. */
+  volatile: string[];
+  calls: RealmCall[];
+  liveAt: number;
+  readAt: string;
+};
+
+export type DemoState = { ok: true; read: PageRead } | { ok: false; error: string; readAt: string };
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Two renders one block apart, with no call to the realm between them, tell us which tokens move
+ * on their own (docs/CONTEXT.md, Traps: mask volatile tokens learned from no-tx samples).
+ */
+export async function readPage(page: string, liveAt: number): Promise<PageRead> {
+  const { pkg } = parsePagePath(page);
+  const h0 = await chainHeight();
+  const r0 = await renderPage(page);
+  let h1 = h0;
+  for (let i = 0; i < 12 && h1 === h0; i++) {
+    await sleep(1000);
+    h1 = await chainHeight(ONYX, i + 1);
+  }
+  const r1 = h1 > h0 ? await renderPage(page, ONYX, 1) : r0;
+  const calls = await callsTo(pkg, liveAt);
+  const between = calls.some((c) => c.height >= h0 && c.height <= h1);
+  const volatile = h1 > h0 && !between ? [...learnVolatile(r0, r1)] : [];
+  return { page, height: h1, render: r1, volatile, calls, liveAt, readAt: new Date().toISOString() };
+}
+
+export async function readDemo(): Promise<DemoState> {
+  "use cache";
+  cacheLife("minutes");
+  try {
+    return { ok: true, read: await readPage(DEMO_PAGE, DEMO_LIVE_AT) };
+  } catch (err) {
+    return { ok: false, error: (err as Error).message, readAt: new Date().toISOString() };
+  }
+}

@@ -5,8 +5,8 @@ Deadline source: https://dorahacks.io/hackathon/gnome-tavern/detail (captured in
 
 | # | Milestone | When | Exit criteria (a stranger could check these) | Due | Status |
 |---|---|---|---|---|---|
-| M0 | Rigged | 10% | D-001 recorded; riskiest dependency spiked with evidence; hello-world realm live on onyx and web app deployed to production; design direction locked before any UI code (references in `internal/design/bar/`, three concepts, chosen by screenshot) | 2026-12-06 02:59 UTC | in progress |
-| M1 | Walking skeleton | 40% | From the deployed web app, a wallet subscribes to a render path on onyx; the deployed relay sees a change to that page and a Telegram ping arrives; the signature component renders a real ping, chosen from three variants | 2026-12-10 02:19 UTC | |
+| M0 | Rigged | 10% | D-001 recorded; riskiest dependency spiked with evidence; hello-world realm live on onyx and web app deployed to production; design direction locked before any UI code (references in `internal/design/bar/`, three concepts, chosen by screenshot) | 2026-12-06 02:59 UTC | done 2026-12-05 |
+| M1 | Walking skeleton | 40% | From the deployed web app, a wallet subscribes to a render path on onyx; the deployed relay sees a change to that page and a Telegram ping arrives; the signature component renders a real ping, chosen from three variants | 2026-12-10 02:19 UTC | in progress |
 | M2 | Core claim | 65% | Thesis end to end with real data: token-level masking (a value changing beside a block height is still reported), indirect changes caught by the sweep, feed package imported by a realm, reversal beat (unsubscribe → no ping; an unlinked Telegram chat is refused) | 2026-12-13 09:46 UTC | |
 | M3 | UI pass | 75% | `impeccable critique` and `polish` findings fixed; motion pass done; `ui-audit.mjs` shows no FAIL lines on the deployed app; first screen scores 3 against the best reference | 2026-12-14 17:33 UTC | |
 | M4 | Proof surface | freeze | README proof section; every claim has a verified row in the claims table; demo video recorded on the finished UI; benchmark run | 2026-12-16 01:00 UTC | |
@@ -22,7 +22,13 @@ Deadline source: https://dorahacks.io/hackathon/gnome-tavern/detail (captured in
 - [x] Design direction locked — D-007; brief .impeccable/surfaces/src-app-page-tsx.md
 
 ### M1 · Walking skeleton
-- placeholder: detailed items written when M0 closes
+- [ ] Landing built in the app per D-007 on live onyx data: server-rendered realm page (masked height line, last real change) and history trace in the first HTML; client goes live; the strike fires only on a real render change. Done when 360/375/393/430/1440 pass with no overflow, screenshots at 375 and 1440, gate green, deployed
+- [ ] Shared core (render read, volatile-line masking, line diff) used by both the web app and the relay, with tests for noise-only, real change, removed lines, empty render, RPC error
+- [ ] Relay v1: reads watches from the `belfry` realm, follows the indexer for watched realms, re-renders, diffs, sends Telegram citing block + tx; persisted cursor, snapshots and delivery log in Neon; retries with backoff; no double-send across restart. Done when a Post on bellspike yields one Telegram message from the deployed daemon, logged in Neon
+- [ ] Relay running continuously from 2026-12-08 (clear the scale override, D-006)
+- [ ] Telegram link flow: the site issues a one-time code, the bot receives it, the realm's `Link` commits its sha256; an unlinked chat gets nothing. Done when a linked chat receives a ping for a watch made from the site
+- [ ] Watch from the site with Adena: sign a `Watch` tx on onyx, read the realm back before showing success. Done when a watch made from the deployed site appears in the realm's Render
+- [ ] Signature component: the delivered ping (realm page, block, tx, caller, changed lines) rendered from a real delivery in Neon, three variants, the strongest kept
 
 ### M2 · Core claim
 - placeholder

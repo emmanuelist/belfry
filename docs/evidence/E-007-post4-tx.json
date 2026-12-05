@@ -1,0 +1,28 @@
+{
+  "jsonrpc": "2.0",
+  "id": "",
+  "result": {
+    "hash": "cyp+abMNb0r8APiLteQS1unNa6hwU/HNuJSyZ4cRixM=",
+    "height": "1635941",
+    "index": 0,
+    "tx_result": {
+      "ResponseBase": {
+        "Error": null,
+        "Data": "Cgo=",
+        "Events": [
+          {
+            "@type": "/tm.StorageDepositEvent",
+            "bytes_delta": "123",
+            "fee_delta": "12300ugnot",
+            "pkg_path": "gno.land/r/g1hfk4wkyjvczxhccccvtyvrhtddhqx2p5esvw0a/bellspike"
+          }
+        ],
+        "Log": "msg:0,success:true,log:,events:[]",
+        "Info": ""
+      },
+      "GasWanted": "5000000",
+      "GasUsed": "2012993"
+    },
+    "tx": "CqgBCgovdm0ubV9jYWxsEpkBCihnMXFtOXg1a3Iwdzd1amNrd3hoeWZoczQ2d2x3cm5hMDlzdXgwdHJhIj1nbm8ubGFuZC9yL2cxaGZrNHdreWp2Y3p4aGNjY2N2dHl2cmh0ZGRocXgycDVlc3Z3MGEvYmVsbHNwaWtlKgRQb3N0MihGb3VydGggcm91bmQ6IHRoZSBiZWxmcnkgb3BlbnMgaXRzIGRvb3JzEhMIgK3iBBIMMTAwMDAwMHVnbm90Gn4KOgoTL3RtLlB1YktleVNlY3AyNTZrMRIjCiED/AUcDCLSi5Jgrk7BMukW89io89G4evLxBI66cmlm2SISQPGUGjW5aJKmcCC/bsp0XWt8mIyUCFZwwEYrNsCESEFJdht62X47poSuk+WaiPwyk1L4OgEKPmqdpoHWTp7mD9Y="
+  }
+}

@@ -1,16 +1,41 @@
-import { Signature } from "@/components/signature";
+import { getImageProps } from "next/image";
+import { Stage } from "@/components/stage/stage";
+import { readDemo } from "@/lib/demo";
 import site from "@/lib/site.json";
+import tall from "@/assets/scene/village-tall.jpg";
+import wide from "@/assets/scene/village.jpg";
 
-// PLACEHOLDER LAYOUT. A centred headline, lede and card is a scaffold to prove the floor, not a
-// design: replace the composition in the direction step (DESIGN-RULES.md section 6). Keep what
-// matters: the thesis as the h1, and the signature component's last state in the first HTML.
-// Its source is re-read about once a minute (see readLastState).
-export default function Home() {
+// The landing (D-007, brief .impeccable/surfaces/src-app-page-tsx.md). The scene and the thesis are
+// server-rendered; the demo realm's page, its history and the last real change are read on the
+// server too, so the first HTML is complete. The stage then goes live.
+
+const LIT = "the lines that changed";
+
+function Scene() {
+  const common = { alt: "A gnome village at night around a stone belfry, its bronze bell lit in the arch", priority: true };
+  const {
+    props: { srcSet: wideSet },
+  } = getImageProps({ ...common, src: wide, sizes: "100vw" });
+  const { props: tallProps } = getImageProps({ ...common, src: tall, sizes: "100vw" });
   return (
-    <main className="mx-auto max-w-page px-4 py-12 sm:px-8 sm:py-20">
-      <h1 className="text-display font-semibold tracking-tight text-balance">{site.thesis}</h1>
-      <p className="mt-6 max-w-[65ch] text-lede text-pretty text-text-muted">{site.lede}</p>
-      <Signature />
-    </main>
+    <picture>
+      <source media="(min-width: 64rem)" srcSet={wideSet} width={wide.width} height={wide.height} />
+      {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from getImageProps */}
+      <img {...tallProps} data-scene="" />
+    </picture>
   );
+}
+
+export default async function Home() {
+  const demo = await readDemo();
+  // Display typography only: a typographic apostrophe in the headline. The words stay verbatim.
+  const [before, after] = site.thesis.replace(/'/g, "\u2019").split(LIT);
+  const heading = (
+    <>
+      {before}
+      <em>{LIT}</em>
+      {after}
+    </>
+  );
+  return <Stage demo={demo} scene={<Scene />} heading={heading} lede={site.lede} />;
 }

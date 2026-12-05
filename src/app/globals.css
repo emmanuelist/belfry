@@ -1,76 +1,77 @@
 @import "tailwindcss";
 
 /*
- * Tokens: the only place raw values live (DESIGN-RULES.md, sections 7-9).
+ * Tokens: the only place raw values live (DESIGN-RULES.md, sections 7-9). Direction D-007: a gnome
+ * village at night around a belfry. One theme by direction: the scene is a night scene.
  *
- * THE COLOURS AND FONT HERE ARE PLACEHOLDERS: neutral greys, a blue accent and the browser's font.
- * Replace them in the direction step (interface.md step 3: three type pairings and three
- * palettes, chosen by screenshot), then re-measure contrast. The audit warns while the font is a
- * default.
- * Tailwind turns each one into a utility: text-display, text-text-muted, bg-surface, max-w-page...
- * Contrast was measured: every text and state colour is at least 5.5:1 on both surfaces, in both
- * themes; border is at least 3:1. Re-measure when you change the palette.
+ * Signature colours, each with one job:
+ *   bronze  the bell's metal: the primary action and the moment a real change rang
+ *   lit     bronze in lamplight: the changed line itself, wherever it appears
+ * Neutrals carry the palette's hue: night is blue (269), ink is parchment (86).
+ * Contrast measured 2026-12-05 (OKLCH to linear sRGB, WCAG ratio) on night / surface-raised:
+ * text 15.8/14.5, text-muted 10.4/9.5, text-faint 6.1/5.5, bronze 8.4/7.7, lit 13.0/11.9,
+ * danger 7.2/6.6; on-bronze on bronze 8.2; lit on the changed-line tint 6.0; border 3.09.
+ * The glass panes sit darker than night over the scene, so these are the floor.
  */
 @theme {
   /* Type: rem floors and ceilings, fluid between a 375 px phone and a 1440 px desktop. */
-  --text-display: clamp(2.25rem, 1.5rem + 3.2vw, 4.5rem);
-  --text-display--line-height: 1.08;
-  --text-h1: clamp(1.875rem, 1.4rem + 2vw, 3.25rem);
-  --text-h1--line-height: 1.12;
-  --text-h2: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem);
+  --text-display: clamp(1.875rem, 1.4rem + 2.3vw, 3rem);
+  --text-display--line-height: 1.05;
+  --text-h2: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);
   --text-h2--line-height: 1.2;
-  --text-h3: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
-  --text-h3--line-height: 1.3;
-  --text-lede: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-  --text-lede--line-height: 1.5;
+  --text-lede: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
+  --text-lede--line-height: 1.55;
   --text-body: 1rem;
   --text-body--line-height: 1.55;
   --text-small: 0.875rem;
   --text-small--line-height: 1.45;
   --text-label: 0.75rem;
   --text-label--line-height: 1.3;
+  /* Chain values: the realm page and receipts. Fixed sizes keep the page's columns stable. */
+  --text-code: 0.9rem;
+  --text-code--line-height: 1.62;
 
-  /* Colour: semantic names only. */
-  --color-surface: oklch(0.99 0 0);
-  --color-surface-raised: oklch(0.965 0.003 260);
-  --color-text: oklch(0.21 0.012 260);
-  --color-text-muted: oklch(0.46 0.012 260);
-  --color-border: oklch(0.62 0.01 260); /* controls and focus-adjacent edges: 3:1 */
-  --color-divider: oklch(0.9 0.005 260); /* decorative lines only */
-  --color-accent: oklch(0.48 0.16 255);
-  --color-success: oklch(0.47 0.12 150);
-  --color-warning: oklch(0.5 0.11 70);
-  --color-danger: oklch(0.5 0.19 27);
+  --font-display: var(--font-gloock), Georgia, serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
-  /* Layout */
-  --container-page: 76rem;
-}
+  /* Colour: semantic names, plus the two signature colours. */
+  --color-surface: oklch(0.177 0.034 269.6); /* night */
+  --color-surface-raised: oklch(0.221 0.037 269.2); /* a lit window pane */
+  --color-glass: oklch(0.16 0.03 269.6 / 0.74); /* pane over the scene */
+  --color-text: oklch(0.939 0.027 85.7); /* parchment */
+  --color-text-muted: oklch(0.807 0.033 87.3);
+  --color-text-faint: oklch(0.659 0.029 85.7);
+  --color-border: oklch(0.6 0.03 85.7 / 0.55);
+  --color-divider: oklch(0.939 0.027 85.7 / 0.14);
+  --color-bronze: oklch(0.751 0.132 73.4);
+  --color-lit: oklch(0.879 0.117 80.6);
+  --color-on-bronze: oklch(0.189 0.026 77.5);
+  --color-accent: var(--color-bronze);
+  --color-danger: oklch(0.72 0.15 30);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-surface: oklch(0.17 0.008 260);
-    --color-surface-raised: oklch(0.22 0.01 260);
-    --color-text: oklch(0.95 0.005 260);
-    --color-text-muted: oklch(0.74 0.01 260);
-    --color-border: oklch(0.5 0.01 260);
-    --color-divider: oklch(0.3 0.01 260);
-    --color-accent: oklch(0.74 0.13 255);
-    --color-success: oklch(0.74 0.13 150);
-    --color-warning: oklch(0.8 0.12 75);
-    --color-danger: oklch(0.7 0.16 25);
-  }
+  --container-page: 90rem;
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    background: var(--color-surface);
+    color-scheme: dark;
   }
 
   body {
     background: var(--color-surface);
     color: var(--color-text);
+    font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-bronze);
+    color: var(--color-on-bronze);
   }
 
   /* Inputs at 16 px, or iOS zooms the page on focus. */
@@ -78,11 +79,16 @@
   select,
   textarea {
     font-size: max(1rem, 100%);
+    caret-color: var(--color-bronze);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-lit);
     outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 3px;
   }
 
   @media (prefers-reduced-motion: reduce) {
